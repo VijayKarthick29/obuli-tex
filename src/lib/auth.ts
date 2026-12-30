@@ -1,7 +1,8 @@
 // Owner gate for the billing workspace. This is a client-side lock for a static
 // site: it keeps casual visitors off the books, not a substitute for a server.
 
-export const DEFAULT_PASSWORD = 'Obuli@2026';
+// Fallback owner password, stored only as its SHA-256 digest ("Obuli@2026").
+const DEFAULT_PASSWORD_HASH = 'c35401446a86e80e6e86444e7991616cb875c9d51bb0817c368667c9943a74d1';
 
 const SESSION_UNLOCKED_KEY = 'obuli-tex-unlocked-v1';
 const SESSION_ACTIVITY_KEY = 'obuli-tex-unlocked-at-v1';
@@ -51,12 +52,10 @@ const readCustomAuth = (): StoredAuth | null => {
 export const hasCustomPassword = (): boolean => readCustomAuth() !== null;
 
 export const verifyPassword = async (password: string): Promise<boolean> => {
+  const candidate = await hashPassword(password);
   const custom = readCustomAuth();
-  if (custom) {
-    const candidate = await hashPassword(password);
-    return candidate === custom.hash;
-  }
-  return password === DEFAULT_PASSWORD;
+  if (custom) return candidate === custom.hash;
+  return candidate === DEFAULT_PASSWORD_HASH;
 };
 
 export const setCustomPassword = async (password: string): Promise<void> => {
