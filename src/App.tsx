@@ -12,7 +12,9 @@ import Suite from './sections/Suite';
 import Testimonials from './sections/Testimonials';
 import Footer from './sections/Footer';
 import Workspace from './components/workspace/Workspace';
+import WorkspaceGate from './components/WorkspaceGate';
 import type { WorkspaceModule } from './components/workspace/nav';
+import { isUnlocked, lockSession, touchSession } from './lib/auth';
 
 export default function App() {
   const [basket, setBasket] = useState<BasketItem[]>([]);
@@ -20,15 +22,26 @@ export default function App() {
     open: false,
     module: 'dashboard',
   });
+  const [gate, setGate] = useState<{ module: WorkspaceModule } | null>(null);
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const toastTimer = useRef<number | null>(null);
 
   const openWorkspace = useCallback((module: WorkspaceModule = 'dashboard') => {
-    setWorkspace({ open: true, module });
+    if (isUnlocked()) {
+      setWorkspace({ open: true, module });
+      return;
+    }
+    setGate({ module });
   }, []);
 
   const exitWorkspace = useCallback(() => {
     setWorkspace(prev => ({ ...prev, open: false }));
+  }, []);
+
+  const lockWorkspace = useCallback(() => {
+    lockSession();
+    setWorkspace(prev => ({ ...prev, open: false }));
+    setGate(null);
   }, []);
 
   const showToast = useCallback((message: string) => {
@@ -45,6 +58,32 @@ export default function App() {
       if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
     };
   }, []);
+
+  // Keep the owner session alive while the workspace is open; close it after 30 minutes idle.
+  useEffect(() => {
+    if (!workspace.open) return undefined;
+    let lastTouch = 0;
+    const recordActivity = () => {
+      const now = Date.now();
+      if (now - lastTouch < 5_000) return;
+      lastTouch = now;
+      touchSession();
+    };
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+    for (const name of events) window.addEventListener(name, recordActivity, { passive: true });
+    touchSession();
+    const timer = window.setInterval(() => {
+      if (!isUnlocked()) {
+        lockSession();
+        setWorkspace(prev => ({ ...prev, open: false }));
+        showToast('Workspace locked after 30 minutes idle');
+      }
+    }, 15_000);
+    return () => {
+      for (const name of events) window.removeEventListener(name, recordActivity);
+      window.clearInterval(timer);
+    };
+  }, [workspace.open, showToast]);
 
   const addToBasket = useCallback(
     (fabricId: string, meters: number) => {
@@ -118,7 +157,18 @@ export default function App() {
       <Footer />
 
       {workspace.open && (
-        <Workspace onExit={exitWorkspace} initialModule={workspace.module} />
+        <Workspace onExit={exitWorkspace} onLock={lockWorkspace} initialModule={workspace.module} />
+      )}
+
+      {gate && !workspace.open && (
+        <WorkspaceGate
+          onUnlocked={() => {
+            const target = gate.module;
+            setGate(null);
+            setWorkspace({ open: true, module: target });
+          }}
+          onCancel={() => setGate(null)}
+        />
       )}
 
       <div

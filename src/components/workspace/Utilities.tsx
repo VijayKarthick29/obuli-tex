@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
-import { Database, Download, RotateCcw, Save, Trash2, Undo2, Upload } from 'lucide-react';
+import { useRef, useState, type FormEvent } from 'react';
+import { Database, Download, KeyRound, RotateCcw, Save, ShieldCheck, Trash2, Undo2, Upload } from 'lucide-react';
 import type { ErpDb } from '../../lib/erp';
 import { downloadJson } from '../../lib/erp';
 import type { ErpActions } from '../../hooks/useErp';
+import { clearCustomPassword, hasCustomPassword, setCustomPassword } from '../../lib/auth';
 import { COMPANY } from '../../data/site';
 import { EXTRA_LEGACY_KEYS, LEGACY_SHORTCUTS } from './nav';
 import { PageHeader } from './shared';
@@ -17,6 +18,47 @@ interface UtilitiesProps {
 export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [customPw, setCustomPw] = useState(() => hasCustomPassword());
+  const [newPw, setNewPw] = useState('');
+  const [confirmPw, setConfirmPw] = useState('');
+  const [pwError, setPwError] = useState('');
+  const [pwBusy, setPwBusy] = useState(false);
+
+  const handlePasswordUpdate = async (event: FormEvent) => {
+    event.preventDefault();
+    if (pwBusy) return;
+    if (newPw.length < 6) {
+      setPwError('Password needs at least 6 characters.');
+      return;
+    }
+    if (newPw !== confirmPw) {
+      setPwError('The two passwords do not match.');
+      return;
+    }
+    setPwBusy(true);
+    setPwError('');
+    try {
+      await setCustomPassword(newPw);
+      setCustomPw(true);
+      setNewPw('');
+      setConfirmPw('');
+      onToast('Owner password updated');
+    } catch {
+      setPwError('Could not save the password in this browser.');
+    } finally {
+      setPwBusy(false);
+    }
+  };
+
+  const resetPassword = () => {
+    if (!window.confirm('Reset the workspace to the default owner password?')) return;
+    clearCustomPassword();
+    setCustomPw(false);
+    setNewPw('');
+    setConfirmPw('');
+    setPwError('');
+    onToast('Password reset to default');
+  };
 
   const counts = [
     { label: 'Parties', value: db.parties.length },
@@ -199,6 +241,87 @@ export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProp
               </dd>
             </div>
           </dl>
+        </section>
+
+        <section className="panel min-w-0 p-5 sm:p-6 lg:col-span-2">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <KeyRound className="h-4 w-4 text-[#D4AF37]" aria-hidden="true" />
+              <h3 className="font-display text-lg text-white">Owner password</h3>
+            </div>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] ${
+                customPw
+                  ? 'border-emerald-400/25 bg-emerald-400/5 text-emerald-300/85'
+                  : 'border-white/10 bg-white/[0.02] text-white/45'
+              }`}
+            >
+              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+              {customPw ? 'Custom password active' : 'Default password active'}
+            </span>
+          </div>
+          <p className="mb-4 max-w-2xl text-sm leading-relaxed text-white/50">
+            The password protects the billing workspace on this browser. It is stored as a hash in local storage; the
+            storefront stays public. Changing it takes effect the next time the workspace is locked or opened in a new
+            tab.
+          </p>
+          <form onSubmit={handlePasswordUpdate} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+            <div>
+              <label htmlFor="new-owner-pw" className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
+                New password
+              </label>
+              <input
+                id="new-owner-pw"
+                type="password"
+                value={newPw}
+                onChange={event => {
+                  setNewPw(event.target.value);
+                  if (pwError) setPwError('');
+                }}
+                autoComplete="new-password"
+                placeholder="At least 6 characters"
+                className="field-input"
+              />
+            </div>
+            <div>
+              <label htmlFor="confirm-owner-pw" className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
+                Confirm password
+              </label>
+              <input
+                id="confirm-owner-pw"
+                type="password"
+                value={confirmPw}
+                onChange={event => {
+                  setConfirmPw(event.target.value);
+                  if (pwError) setPwError('');
+                }}
+                autoComplete="new-password"
+                placeholder="Repeat new password"
+                className="field-input"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={pwBusy}
+              className="btn-gold justify-center px-5 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              {pwBusy ? 'Updating…' : 'Update password'}
+            </button>
+          </form>
+          {pwError && (
+            <p role="alert" className="mt-2.5 text-xs text-rose-300">
+              {pwError}
+            </p>
+          )}
+          {customPw && (
+            <button
+              type="button"
+              onClick={resetPassword}
+              className="mt-3 text-xs text-white/45 underline decoration-white/20 underline-offset-4 transition-colors hover:text-[#F7E7B4]"
+            >
+              Reset to default password
+            </button>
+          )}
         </section>
 
         <section className="panel min-w-0 p-5 sm:p-6 lg:col-span-2">

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Check, Command, Menu, Save, Search, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Check, Command, LockKeyhole, Menu, Save, Search, Sparkles, X } from 'lucide-react';
 import { useErp } from '../../hooks/useErp';
 import { useModalBehavior } from '../../hooks/useModalBehavior';
 import { COMPANY } from '../../data/site';
@@ -17,6 +17,7 @@ import Utilities from './Utilities';
 
 interface WorkspaceProps {
   onExit: () => void;
+  onLock: () => void;
   initialModule?: WorkspaceModule;
 }
 
@@ -45,7 +46,7 @@ const F_KEY_MODULES: Record<string, { module: WorkspaceModule; create?: boolean 
   F12: { module: 'challans', create: true },
 };
 
-export default function Workspace({ onExit, initialModule = 'dashboard' }: WorkspaceProps) {
+export default function Workspace({ onExit, onLock, initialModule = 'dashboard' }: WorkspaceProps) {
   const { db, dirty, lastSavedAt, actions } = useErp();
   const [view, setView] = useState<ViewState>({ module: initialModule, create: false, stamp: 0 });
   const [navOpen, setNavOpen] = useState(false);
@@ -90,6 +91,11 @@ export default function Workspace({ onExit, initialModule = 'dashboard' }: Works
     if (dirty && !window.confirm('You have unsaved entries. Leave the workspace and discard them?')) return;
     onExit();
   }, [dirty, onExit]);
+
+  const handleLock = useCallback(() => {
+    if (dirty && !window.confirm('You have unsaved entries. Lock the workspace and discard them?')) return;
+    onLock();
+  }, [dirty, onLock]);
 
   useEffect(() => {
     if (!dirty) return undefined;
@@ -252,6 +258,14 @@ export default function Workspace({ onExit, initialModule = 'dashboard' }: Works
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to storefront
           </button>
+          <button
+            type="button"
+            onClick={handleLock}
+            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#D4AF37]/25 px-4 py-2.5 text-xs text-[#F0C75E] transition-colors hover:bg-[#D4AF37]/10"
+          >
+            <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
+            Lock workspace
+          </button>
         </div>
       </aside>
 
@@ -321,6 +335,15 @@ export default function Workspace({ onExit, initialModule = 'dashboard' }: Works
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
               )}
               {dirty ? 'Save' : 'Saved'}
+            </button>
+            <button
+              type="button"
+              onClick={handleLock}
+              aria-label="Lock workspace"
+              title="Lock workspace"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 text-white/55 transition-colors hover:border-[#D4AF37]/50 hover:text-[#F0C75E]"
+            >
+              <LockKeyhole className="h-4 w-4" aria-hidden="true" />
             </button>
             <button
               type="button"
