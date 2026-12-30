@@ -20,6 +20,7 @@ export const FABRICS: Fabric[] = [
       'A dense Katan ground worked with Kadhwa floral jaal in real zari. Each metre takes a master weaver roughly three days, and the brocade is woven — never cut — so the motifs float cleanly on both faces.',
     care: ['Dry clean only', 'Store folded in muslin', 'Keep zari away from perfume', 'Iron on reverse, low heat'],
     pattern: 'banarasi',
+    image: '/sarees/banarasi-katan.svg',
   },
   {
     id: 'kanjivaram-pure',
@@ -38,6 +39,7 @@ export const FABRICS: Fabric[] = [
       'Body and border woven separately and joined by hand in the korvai tradition — a single unbroken joint that survives generations. Contrasting temple border in tested gold zari.',
     care: ['Dry clean only', 'Air every six months', 'Never fold on a crease', 'Roll rather than stack'],
     pattern: 'kanjivaram',
+    image: '/sarees/kanjivaram-pure.svg',
   },
   {
     id: 'chanderi-cotton-silk',
@@ -56,6 +58,7 @@ export const FABRICS: Fabric[] = [
       'Feather-light and faintly lustrous, with the characteristic transparent finish of Chanderi. Fine zari checks catch the light without adding weight — ideal for drapes and summer tailoring.',
     care: ['Gentle hand wash in cold water', 'Dry in the shade', 'Iron while slightly damp', 'Do not bleach'],
     pattern: 'chanderi',
+    image: '/sarees/chanderi-cotton-silk.svg',
   },
   {
     id: 'chikankari-ombre',
@@ -74,6 +77,7 @@ export const FABRICS: Fabric[] = [
       'White-on-white shadow work stitched by the women of the Lucknow clusters. Six traditional stitches — bakhiya, murri, phanda and more — built across the panel by hand.',
     care: ['Hand wash separately, first wash cold', 'Do not wring', 'Iron inside out', 'Avoid direct sunlight when drying'],
     pattern: 'chikankari',
+    image: '/sarees/chikankari-ombre.svg',
   },
   {
     id: 'belgian-linen',
@@ -92,6 +96,7 @@ export const FABRICS: Fabric[] = [
       'Stone-washed flax with a slub you can feel. Breathes like nothing else in a humid summer and softens with every wash, widening from 190 to 140 gsm as it relaxes.',
     care: ['Machine wash 30°C, gentle cycle', 'Line dry in shade', 'Warm iron while damp', 'Expect natural creasing'],
     pattern: 'linen',
+    image: '/sarees/belgian-linen.svg',
   },
   {
     id: 'kashmir-pashmina',
@@ -110,6 +115,7 @@ export const FABRICS: Fabric[] = [
       'Hand-spun down combed from Changthangi goats at 14,000 feet. Woven on the Kani twill with wooden kanis instead of shuttles, so every curve of the buta is placed thread by thread.',
     care: ['Dry clean only', 'Fold with lavender sachets', 'Never tumble dry', 'Air in cool shade'],
     pattern: 'pashmina',
+    image: '/sarees/kashmir-pashmina.svg',
   },
   {
     id: 'jaipur-blockprint',
@@ -128,6 +134,7 @@ export const FABRICS: Fabric[] = [
       'Indigo and madder poured through hand-carved teak blocks, one impression at a time, with a two-day dye bath between passes. Colour is never flat — that is the point.',
     care: ['Wash separately in cold water', 'Colour deepens after two washes', 'Line dry in shade', 'Iron on reverse'],
     pattern: 'blockprint',
+    image: '/sarees/jaipur-blockprint.svg',
   },
   {
     id: 'tussar-raw-silk',
@@ -146,6 +153,7 @@ export const FABRICS: Fabric[] = [
       'Honey-gold wild silk with the irregular slub and subtle crispness that only Tussar has. Supplied raw or hand-dyed to order in madder, indigo and pomegranate rind.',
     care: ['Dry clean or gentle hand wash', 'Keep away from direct sun', 'Iron at low heat on reverse', 'Treat slubs as character'],
     pattern: 'tussar',
+    image: '/sarees/tussar-raw-silk.svg',
   },
 ];
 

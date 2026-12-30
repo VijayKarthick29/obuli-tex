@@ -43,7 +43,15 @@ export default function FabricModal({ fabric, onClose, onAdd }: FabricModalProps
     >
       <div className="relative grid w-full max-w-4xl overflow-hidden rounded-t-3xl border border-white/10 bg-[#0b0e18] shadow-panel sm:rounded-3xl md:grid-cols-[0.85fr_1.15fr]">
         <div className="relative min-h-[220px] overflow-hidden md:min-h-full">
-          <span className={`swatch swatch-${fabric.pattern} absolute inset-0 block`} aria-hidden="true" />
+          {fabric.image ? (
+            <img
+              src={fabric.image}
+              alt={`${fabric.name} saree drape`}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          ) : (
+            <span className={`swatch swatch-${fabric.pattern} absolute inset-0 block`} aria-hidden="true" />
+          )}
           <span className="absolute inset-0 bg-gradient-to-t from-[#0b0e18]/90 via-transparent to-black/20" aria-hidden="true" />
           <div className="absolute inset-x-0 bottom-0 p-6">
             <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-white/80">

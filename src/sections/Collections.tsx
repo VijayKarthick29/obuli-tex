@@ -75,9 +75,19 @@ export default function Collections({ onAdd }: CollectionsProps) {
                 className="relative block aspect-[4/3] w-full overflow-hidden text-left"
                 aria-label={`View details for ${fabric.name}`}
               >
-                <span
-                  className={`swatch swatch-${fabric.pattern} absolute inset-0 block transition-transform duration-700 group-hover:scale-105`}
-                />
+                {fabric.image ? (
+                  <img
+                    src={fabric.image}
+                    alt={`${fabric.name} saree drape`}
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                ) : (
+                  <span
+                    className={`swatch swatch-${fabric.pattern} absolute inset-0 block transition-transform duration-700 group-hover:scale-105`}
+                  />
+                )}
                 <span className="absolute inset-0 bg-gradient-to-t from-[#0b0e18] via-transparent to-black/25" />
                 <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-black/35 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-white/85 backdrop-blur-md">
                   {fabric.badge}

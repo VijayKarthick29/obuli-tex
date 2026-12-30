@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Traditional saree design">
+  
+  <defs>
+    <radialGradient id="bg-chanderi-cotton-silk" cx="50%" cy="38%" r="75%">
+      <stop offset="0%" stop-color="#1b1508"/><stop offset="100%" stop-color="#080706"/>
+    </radialGradient>
+    <radialGradient id="aura-chanderi-cotton-silk" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#c9a24a" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#c9a24a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cloth-chanderi-cotton-silk" x1="18%" y1="8%" x2="82%" y2="96%">
+      <stop offset="0%" stop-color="#fbf6e9"/>
+      <stop offset="52%" stop-color="#efe4cc"/>
+      <stop offset="100%" stop-color="#d9c9a8"/>
+    </linearGradient>
+    <linearGradient id="zari-chanderi-cotton-silk" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7e7b4"/>
+      <stop offset="38%" stop-color="#d8b45c"/>
+      <stop offset="68%" stop-color="#f7e7b4"/>
+      <stop offset="100%" stop-color="#9a7527"/>
+    </linearGradient>
+    <linearGradient id="sheen-chanderi-cotton-silk" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="38%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="74%" stop-color="#ffffff" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="foldDark-chanderi-cotton-silk" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#000" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="foldLight-chanderi-cotton-silk" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft-chanderi-cotton-silk" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <clipPath id="clip-chanderi-cotton-silk"><path d="M78,96 C170,52 292,58 404,96 C520,136 626,196 724,268 L668,556 C566,524 452,512 344,518 C248,523 162,538 96,562 Z"/></clipPath>
+    <pattern id="pat-chanderi-cotton-silk" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+      
+        <path d="M0 0 H56 M0 0 V56" stroke="#d8b45c" stroke-width="1.5" opacity="0.65"/>
+        <path d="M17 0 V56 M34 0 V56 M0 17 H56 M0 34 H56" stroke="#d8b45c" stroke-width="0.7" opacity="0.35"/>
+        <circle cx="17" cy="17" r="1.6" fill="#d8b45c" opacity="0.7"/><circle cx="34" cy="34" r="1.6" fill="#d8b45c" opacity="0.7"/>
+    </pattern>
+    <pattern id="edge-chanderi-cotton-silk" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M18 6 C24 12 24 24 18 30 C12 24 12 12 18 6 Z" fill="none" stroke="#f7e7b4" stroke-width="1.6" opacity="0.9"/><circle cx="18" cy="18" r="2.8" fill="#f7e7b4"/><path d="M0 0 L6 6 M36 0 L30 6 M0 36 L6 30 M36 36 L30 30" stroke="#f7e7b4" stroke-width="1.2" opacity="0.6"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg-chanderi-cotton-silk)"/>
+  <circle cx="400" cy="300" r="330" fill="url(#aura-chanderi-cotton-silk)"/>
+  <g opacity="0.5" stroke="#d8b45c" stroke-width="1" fill="none">
+    <circle cx="400" cy="300" r="290" opacity="0.18"/>
+    <circle cx="400" cy="300" r="298" opacity="0.1"/>
+  </g>
+  
+  <!-- soft ground shadow -->
+  <ellipse cx="400" cy="566" rx="330" ry="34" fill="#000" opacity="0.55" filter="url(#soft-chanderi-cotton-silk)"/>
+  <!-- main drape -->
+  <g clip-path="url(#clip-chanderi-cotton-silk)">
+    <rect x="0" y="0" width="800" height="600" fill="url(#cloth-chanderi-cotton-silk)"/>
+    <rect x="0" y="0" width="800" height="600" fill="url(#pat-chanderi-cotton-silk)" opacity="0.5"/>
+    <path d="M120,70 C150,210 128,400 110,566" fill="none" stroke="url(#foldDark-chanderi-cotton-silk)" stroke-width="26" stroke-linecap="round" opacity="0.9"/>
+<path d="M176,62 C206,230 178,420 168,548" fill="none" stroke="url(#foldLight-chanderi-cotton-silk)" stroke-width="30" stroke-linecap="round" opacity="0.9"/>
+<path d="M240,66 C262,230 236,430 244,530" fill="none" stroke="url(#foldDark-chanderi-cotton-silk)" stroke-width="34" stroke-linecap="round" opacity="0.9"/>
+<path d="M310,74 C320,230 296,430 316,520" fill="none" stroke="url(#foldLight-chanderi-cotton-silk)" stroke-width="34" stroke-linecap="round" opacity="0.9"/>
+<path d="M382,92 C384,240 360,420 390,518" fill="none" stroke="url(#foldDark-chanderi-cotton-silk)" stroke-width="36" stroke-linecap="round" opacity="0.9"/>
+<path d="M452,114 C448,250 424,430 462,522" fill="none" stroke="url(#foldLight-chanderi-cotton-silk)" stroke-width="38" stroke-linecap="round" opacity="0.9"/>
+<path d="M522,140 C512,270 494,430 532,528" fill="none" stroke="url(#foldDark-chanderi-cotton-silk)" stroke-width="38" stroke-linecap="round" opacity="0.9"/>
+<path d="M590,172 C574,290 562,430 600,538" fill="none" stroke="url(#foldLight-chanderi-cotton-silk)" stroke-width="40" stroke-linecap="round" opacity="0.9"/>
+<path d="M652,206 C640,320 628,440 662,550" fill="none" stroke="url(#foldDark-chanderi-cotton-silk)" stroke-width="40" stroke-linecap="round" opacity="0.9"/>
+<path d="M704,244 C696,350 684,470 712,552" fill="none" stroke="url(#foldLight-chanderi-cotton-silk)" stroke-width="34" stroke-linecap="round" opacity="0.9"/>
+    <rect x="0" y="0" width="800" height="600" fill="url(#sheen-chanderi-cotton-silk)" style="mix-blend-mode:screen"/>
+  </g>
+  <!-- zari border: pallu end (right) -->
+  <path d="M724,268 L668,556" stroke="url(#zari-chanderi-cotton-silk)" stroke-width="30" fill="none" opacity="0.96"/>
+  <path d="M724,268 L668,556" stroke="#9a7527" stroke-width="2.4" fill="none" opacity="0.85"/>
+  <path d="M706,262 L650,549" stroke="#9a7527" stroke-width="1.2" fill="none" opacity="0.6"/>
+  <path d="M742,274 L686,563" stroke="#9a7527" stroke-width="1.2" fill="none" opacity="0.6"/>
+  <path d="M724,268 L668,556" stroke="url(#edge-chanderi-cotton-silk)" stroke-width="26" fill="none" opacity="0.72"/>
+  <!-- zari border: bottom hem -->
+  <path d="M96,562 C162,538 248,523 344,518 C452,512 566,524 668,556" stroke="url(#zari-chanderi-cotton-silk)" stroke-width="26" fill="none" opacity="0.96"/>
+  <path d="M96,562 C162,538 248,523 344,518 C452,512 566,524 668,556" stroke="url(#edge-chanderi-cotton-silk)" stroke-width="22" fill="none" opacity="0.7"/>
+  <path d="M98,549 C164,525 250,510 344,505 C450,499 562,510 664,541" stroke="#9a7527" stroke-width="1.6" fill="none" opacity="0.8"/>
+  <path d="M94,575 C160,551 246,536 344,531 C454,525 570,538 672,570" stroke="#9a7527" stroke-width="1.6" fill="none" opacity="0.7"/>
+  <!-- zari border: top edge -->
+  <path d="M78,96 C170,52 292,58 404,96 C520,136 626,196 724,268" stroke="url(#zari-chanderi-cotton-silk)" stroke-width="18" fill="none" opacity="0.92"/>
+  <path d="M78,96 C170,52 292,58 404,96 C520,136 626,196 724,268" stroke="url(#edge-chanderi-cotton-silk)" stroke-width="14" fill="none" opacity="0.65"/>
+  <!-- pallu dense panel -->
+  <g clip-path="url(#clip-chanderi-cotton-silk)" opacity="0.9">
+    <path d="M560,120 C620,170 676,218 724,268 L700,380 C640,330 590,285 528,242 Z" fill="#d9c9a8" opacity="0.32"/>
+    <path d="M566,132 C622,180 672,224 716,270 L694,368 C636,322 586,278 528,238 Z" fill="none" stroke="#d8b45c" stroke-width="1.6" opacity="0.7"/>
+  </g>
+  <!-- gold corner butis -->
+  <g fill="#d8b45c" opacity="0.85">
+    <path d="M126,118 C138,130 138,148 126,160 C114,148 114,130 126,118 Z"/>
+    <circle cx="126" cy="139" r="4" fill="#b98a3d"/>
+    <path d="M204,86 C214,97 214,112 204,122 C194,112 194,97 204,86 Z" opacity="0.8"/>
+  </g>
+  <!-- tassels -->
+  <path d="M668,556 C670,568 664,578 658,590" stroke="#d8b45c" stroke-width="2" fill="none" opacity="0.9"/><circle cx="658" cy="592" r="2.6" fill="#f7e7b4"/>
+<path d="M672.5,555.4 C674.5,567.4 674.5,577.4 668.5,589.4" stroke="#d8b45c" stroke-width="2" fill="none" opacity="0.9"/><circle cx="668.5" cy="591.4" r="2.6" fill="#f7e7b4"/>
+<path d="M677,554.8 C679,566.8 673,576.8 667,588.8" stroke="#d8b45c" stroke-width="2" fill="none" opacity="0.9"/><circle cx="667" cy="590.8" r="2.6" fill="#f7e7b4"/>
+<path d="M681.5,554.2 C683.5,566.2 683.5,576.2 677.5,588.2" stroke="#d8b45c" stroke-width="2" fill="none" opacity="0.9"/><circle cx="677.5" cy="590.2" r="2.6" fill="#f7e7b4"/>
+<path d="M686,553.6 C688,565.6 682,575.6 676,587.6" stroke="#d8b45c" stroke-width="2" fill="none" opacity="0.9"/><circle cx="676" cy="589.6" r="2.6" fill="#f7e7b4"/>
+<path d="M690.5,553 C692.5,565 692.5,575 686.5,587" stroke="#d8b45c" stroke-width="2" fill="none" opacity="0.9"/><circle cx="686.5" cy="589" r="2.6" fill="#f7e7b4"/>
+<path d="M695,552.4 C697,564.4 691,574.4 685,586.4" stroke="#d8b45c" stroke-width="2" fill="none" opacity="0.9"/><circle cx="685" cy="588.4" r="2.6" fill="#f7e7b4"/>
+<path d="M699.5,551.8 C701.5,563.8 701.5,573.8 695.5,585.8" stroke="#d8b45c" stroke-width="2" fill="none" opacity="0.9"/><circle cx="695.5" cy="587.8" r="2.6" fill="#f7e7b4"/>
+<path d="M704,551.2 C706,563.2 700,573.2 694,585.2" stroke="#d8b45c" stroke-width="2" fill="none" opacity="0.9"/><circle cx="694" cy="587.2" r="2.6" fill="#f7e7b4"/>
+<path d="M708.5,550.6 C710.5,562.6 710.5,572.6 704.5,584.6" stroke="#d8b45c" stroke-width="2" fill="none" opacity="0.9"/><circle cx="704.5" cy="586.6" r="2.6" fill="#f7e7b4"/>
+<path d="M713,550 C715,562 709,572 703,584" stroke="#d8b45c" stroke-width="2" fill="none" opacity="0.9"/><circle cx="703" cy="586" r="2.6" fill="#f7e7b4"/>
+<path d="M717.5,549.4 C719.5,561.4 719.5,571.4 713.5,583.4" stroke="#d8b45c" stroke-width="2" fill="none" opacity="0.9"/><circle cx="713.5" cy="585.4" r="2.6" fill="#f7e7b4"/>
+<path d="M722,548.8 C724,560.8 718,570.8 712,582.8" stroke="#d8b45c" stroke-width="2" fill="none" opacity="0.9"/><circle cx="712" cy="584.8" r="2.6" fill="#f7e7b4"/>
+  <!-- glints -->
+  <g fill="#f7e7b4">
+    <circle cx="318" cy="258" r="2.4" opacity="0.9"/>
+    <circle cx="470" cy="326" r="1.9" opacity="0.8"/>
+    <circle cx="560" cy="236" r="2.2" opacity="0.8"/>
+    <circle cx="392" cy="430" r="1.7" opacity="0.7"/>
+    <path d="M270 170 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" opacity="0.55"/>
+    <path d="M630 420 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4 Z" opacity="0.5"/>
+  </g>
+  <g fill="#b98a3d" opacity="0.8">
+    <circle cx="222" cy="316" r="3"/><circle cx="508" cy="182" r="2.6"/><circle cx="592" cy="448" r="2.8"/>
+  </g>
+</svg>

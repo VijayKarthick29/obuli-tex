@@ -28,6 +28,7 @@ export interface Fabric {
   description: string;
   care: string[];
   pattern: SwatchPattern;
+  image?: string;
 }
 
 export interface BasketItem {
