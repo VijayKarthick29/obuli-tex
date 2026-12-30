@@ -1,0 +1,836 @@
+{
+  "version": 1,
+  "parties": [
+    {
+      "id": "pty-mahaveer",
+      "name": "Mahaveer Silk House",
+      "contact": "Mahesh Jain",
+      "type": "Customer",
+      "phone": "9876543210",
+      "email": "",
+      "gstin": "29ABMFM7290F1ZQ",
+      "address": "Pai Complex 1",
+      "city": "Shirali",
+      "state": "Karnataka",
+      "pincode": "581354",
+      "openingBalance": 0,
+      "createdAt": "2026-04-08T09:00:00.000Z"
+    },
+    {
+      "id": "pty-sakthi-silks",
+      "name": "Sri Sakthi Silks",
+      "contact": "K. Sakthivel",
+      "type": "Customer",
+      "phone": "9843012345",
+      "email": "",
+      "gstin": "33AABFS1234C1Z5",
+      "address": "42, Brough Road",
+      "city": "Erode",
+      "state": "Tamil Nadu",
+      "pincode": "638001",
+      "openingBalance": 0,
+      "createdAt": "2026-04-12T09:00:00.000Z"
+    },
+    {
+      "id": "pty-sakthi-tex",
+      "name": "Sakthi Tex",
+      "contact": "R. Sakthivel",
+      "type": "Customer",
+      "phone": "9442056789",
+      "email": "",
+      "gstin": "33AAGFS5678E1Z3",
+      "address": "17, First Agraharam Street",
+      "city": "Salem",
+      "state": "Tamil Nadu",
+      "pincode": "636001",
+      "openingBalance": 0,
+      "createdAt": "2026-05-02T09:00:00.000Z"
+    },
+    {
+      "id": "pty-mahalaxmi",
+      "name": "Mahalaxmi Silks",
+      "contact": "Rakesh Mehta",
+      "type": "Customer",
+      "phone": "9820011223",
+      "email": "",
+      "gstin": "27ABMFM7290F1ZQ",
+      "address": "Shop 12, Dadar West",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "pincode": "400028",
+      "openingBalance": 0,
+      "createdAt": "2026-06-15T09:00:00.000Z"
+    },
+    {
+      "id": "pty-coimbatore",
+      "name": "Coimbatore Cotton Mills",
+      "contact": "S. Ramesh",
+      "type": "Supplier",
+      "phone": "9843098765",
+      "email": "",
+      "gstin": "33AABCC5678D1Z2",
+      "address": "SIDCO Industrial Estate",
+      "city": "Coimbatore",
+      "state": "Tamil Nadu",
+      "pincode": "641021",
+      "openingBalance": 0,
+      "createdAt": "2026-04-05T09:00:00.000Z"
+    },
+    {
+      "id": "pty-kanchi",
+      "name": "Kanchipuram Weavers Co-op",
+      "contact": "M. Devan",
+      "type": "Supplier",
+      "phone": "9443176543",
+      "email": "",
+      "gstin": "33AABCK9012F1Z7",
+      "address": "Weavers Colony, Pillaiyarpalayam",
+      "city": "Kanchipuram",
+      "state": "Tamil Nadu",
+      "pincode": "631502",
+      "openingBalance": 0,
+      "createdAt": "2026-04-05T09:00:00.000Z"
+    },
+    {
+      "id": "pty-bhagalpur",
+      "name": "Bhagalpur Tussar House",
+      "contact": "Anil Kumar",
+      "type": "Supplier",
+      "phone": "9431122334",
+      "email": "",
+      "gstin": "10AABCB3456G1Z8",
+      "address": "Tilkamanjhi Market",
+      "city": "Bhagalpur",
+      "state": "Bihar",
+      "pincode": "812001",
+      "openingBalance": 0,
+      "createdAt": "2026-04-05T09:00:00.000Z"
+    },
+    {
+      "name": "Cloud Test Party",
+      "contact": "Shared sync check",
+      "type": "Customer",
+      "phone": "",
+      "email": "",
+      "gstin": "",
+      "address": "",
+      "city": "Salem",
+      "state": "Tamil Nadu",
+      "pincode": "",
+      "openingBalance": 0,
+      "id": "pty-mya0708l-1-1jt1",
+      "createdAt": "2026-12-30T10:39:58.197Z"
+    }
+  ],
+  "items": [
+    {
+      "id": "itm-jari-kattam",
+      "name": "50s Jari Kattam No 226",
+      "category": "Fabric",
+      "hsn": "540710",
+      "unit": "Pes",
+      "rate": 570,
+      "openingStock": 140,
+      "minStock": 20,
+      "notes": "Jari border kattam, 50s count — Salem staple.",
+      "createdAt": "2026-04-05T09:00:00.000Z"
+    },
+    {
+      "id": "itm-cotton-yarn",
+      "name": "60s Count Cotton Yarn",
+      "category": "Yarn",
+      "hsn": "5205",
+      "unit": "Kg",
+      "rate": 265,
+      "openingStock": 850,
+      "minStock": 100,
+      "notes": "Combed hank yarn for handloom warp.",
+      "createdAt": "2026-04-05T09:00:00.000Z"
+    },
+    {
+      "id": "itm-viscose-yarn",
+      "name": "2/120s Viscose Yarn",
+      "category": "Yarn",
+      "hsn": "5403",
+      "unit": "Kg",
+      "rate": 238,
+      "openingStock": 420,
+      "minStock": 60,
+      "notes": "Bright viscose, 2/120s twist.",
+      "createdAt": "2026-04-05T09:00:00.000Z"
+    },
+    {
+      "id": "itm-dhoti",
+      "name": "Cotton Dhoti 8x4",
+      "category": "Garment",
+      "hsn": "6205",
+      "unit": "Pes",
+      "rate": 480,
+      "openingStock": 18,
+      "minStock": 25,
+      "notes": "Bleached 8x4 dhoti with gold border.",
+      "createdAt": "2026-04-06T09:00:00.000Z"
+    },
+    {
+      "id": "itm-banarasi",
+      "name": "Banarasi Katan Silk",
+      "category": "Fabric",
+      "hsn": "5007",
+      "unit": "Meters",
+      "rate": 2490,
+      "openingStock": 45,
+      "minStock": 5,
+      "notes": "Kadhwa brocade in real zari.",
+      "createdAt": "2026-04-06T09:00:00.000Z"
+    },
+    {
+      "id": "itm-kanjivaram",
+      "name": "Kanjivaram Pure Silk",
+      "category": "Fabric",
+      "hsn": "5007",
+      "unit": "Meters",
+      "rate": 3890,
+      "openingStock": 28,
+      "minStock": 4,
+      "notes": "Korvai three-shuttle border join.",
+      "createdAt": "2026-04-06T09:00:00.000Z"
+    },
+    {
+      "id": "itm-chanderi",
+      "name": "Chanderi Cotton-Silk",
+      "category": "Fabric",
+      "hsn": "5212",
+      "unit": "Meters",
+      "rate": 890,
+      "openingStock": 80,
+      "minStock": 10,
+      "notes": "Sheer plain weave with fine zari checks.",
+      "createdAt": "2026-04-06T09:00:00.000Z"
+    },
+    {
+      "id": "itm-chikankari",
+      "name": "Chikankari Cotton",
+      "category": "Fabric",
+      "hsn": "5208",
+      "unit": "Meters",
+      "rate": 1290,
+      "openingStock": 60,
+      "minStock": 10,
+      "notes": "Lucknow shadow-work embroidery.",
+      "createdAt": "2026-04-06T09:00:00.000Z"
+    },
+    {
+      "id": "itm-linen",
+      "name": "Belgian Flax Linen",
+      "category": "Fabric",
+      "hsn": "5309",
+      "unit": "Meters",
+      "rate": 1490,
+      "openingStock": 55,
+      "minStock": 10,
+      "notes": "Garment-washed European flax.",
+      "createdAt": "2026-04-06T09:00:00.000Z"
+    },
+    {
+      "id": "itm-pashmina",
+      "name": "Kashmir Kani Pashmina",
+      "category": "Fabric",
+      "hsn": "5111",
+      "unit": "Meters",
+      "rate": 5990,
+      "openingStock": 2,
+      "minStock": 3,
+      "notes": "Changthangi down, Kani twill.",
+      "createdAt": "2026-04-06T09:00:00.000Z"
+    },
+    {
+      "id": "itm-blockprint",
+      "name": "Jaipur Hand Block Print",
+      "category": "Fabric",
+      "hsn": "5208",
+      "unit": "Meters",
+      "rate": 640,
+      "openingStock": 90,
+      "minStock": 15,
+      "notes": "Sanganeri indigo and madder blocks.",
+      "createdAt": "2026-04-06T09:00:00.000Z"
+    },
+    {
+      "id": "itm-tussar",
+      "name": "Tussar Raw Silk",
+      "category": "Fabric",
+      "hsn": "5007",
+      "unit": "Meters",
+      "rate": 1180,
+      "openingStock": 50,
+      "minStock": 8,
+      "notes": "Bhagalpur slub plain weave.",
+      "createdAt": "2026-04-06T09:00:00.000Z"
+    }
+  ],
+  "sales": [
+    {
+      "id": "seed-sale-399",
+      "invoiceNo": "399",
+      "date": "2026-12-28",
+      "partyId": "pty-mahaveer",
+      "lines": [
+        {
+          "itemId": "itm-jari-kattam",
+          "name": "50s Jari Kattam No 226",
+          "hsn": "540710",
+          "unit": "Pes",
+          "qty": 60,
+          "rate": 570,
+          "amount": 34200
+        }
+      ],
+      "transport": {
+        "bales": "3",
+        "transport": "VRL",
+        "place": "Salem",
+        "lrNo": "VRL-884210",
+        "lrDate": "28/12/2026",
+        "lrThrough": "Gugai",
+        "weight": "72 kg",
+        "freight": "To Pay",
+        "mode": "To Pay"
+      },
+      "notes": "Reference bill-book entry — 2% cash discount with IGST.",
+      "totals": {
+        "gross": 34200,
+        "cashDiscount": 684,
+        "subTotal": 33516,
+        "cgst": 0,
+        "sgst": 0,
+        "igst": 1675.8,
+        "taxTotal": 1675.8,
+        "roundOff": 0.2,
+        "netTotal": 35192,
+        "interState": true
+      },
+      "createdAt": "2026-12-28T10:00:00.000Z"
+    },
+    {
+      "id": "seed-sale-398",
+      "invoiceNo": "398",
+      "date": "2026-12-24",
+      "partyId": "pty-sakthi-silks",
+      "lines": [
+        {
+          "itemId": "itm-kanjivaram",
+          "name": "Kanjivaram Pure Silk",
+          "hsn": "5007",
+          "unit": "Meters",
+          "qty": 6,
+          "rate": 3890,
+          "amount": 23340
+        },
+        {
+          "itemId": "itm-tussar",
+          "name": "Tussar Raw Silk",
+          "hsn": "5007",
+          "unit": "Meters",
+          "qty": 4,
+          "rate": 1180,
+          "amount": 4720
+        }
+      ],
+      "transport": {
+        "bales": "2",
+        "transport": "KPN",
+        "place": "Salem",
+        "lrNo": "KPN-55214",
+        "lrDate": "24/12/2026",
+        "lrThrough": "Erode",
+        "weight": "18 kg",
+        "freight": "Paid",
+        "mode": "Paid"
+      },
+      "notes": "",
+      "totals": {
+        "gross": 28060,
+        "cashDiscount": 561.2,
+        "subTotal": 27498.8,
+        "cgst": 687.47,
+        "sgst": 687.47,
+        "igst": 0,
+        "taxTotal": 1374.94,
+        "roundOff": 0.26,
+        "netTotal": 28874,
+        "interState": false
+      },
+      "createdAt": "2026-12-24T10:00:00.000Z"
+    },
+    {
+      "id": "seed-sale-397",
+      "invoiceNo": "397",
+      "date": "2026-12-18",
+      "partyId": "pty-mahalaxmi",
+      "lines": [
+        {
+          "itemId": "itm-chanderi",
+          "name": "Chanderi Cotton-Silk",
+          "hsn": "5212",
+          "unit": "Meters",
+          "qty": 20,
+          "rate": 890,
+          "amount": 17800
+        },
+        {
+          "itemId": "itm-linen",
+          "name": "Belgian Flax Linen",
+          "hsn": "5309",
+          "unit": "Meters",
+          "qty": 10,
+          "rate": 1490,
+          "amount": 14900
+        }
+      ],
+      "transport": {
+        "bales": "2",
+        "transport": "VRL",
+        "place": "Salem",
+        "lrNo": "VRL-883190",
+        "lrDate": "18/12/2026",
+        "lrThrough": "Gugai",
+        "weight": "26 kg",
+        "freight": "To Pay",
+        "mode": "To Pay"
+      },
+      "notes": "",
+      "totals": {
+        "gross": 32700,
+        "cashDiscount": 654,
+        "subTotal": 32046,
+        "cgst": 0,
+        "sgst": 0,
+        "igst": 1602.3,
+        "taxTotal": 1602.3,
+        "roundOff": -0.3,
+        "netTotal": 33648,
+        "interState": true
+      },
+      "createdAt": "2026-12-18T10:00:00.000Z"
+    },
+    {
+      "id": "seed-sale-396",
+      "invoiceNo": "396",
+      "date": "2026-11-12",
+      "partyId": "pty-sakthi-tex",
+      "lines": [
+        {
+          "itemId": "itm-blockprint",
+          "name": "Jaipur Hand Block Print",
+          "hsn": "5208",
+          "unit": "Meters",
+          "qty": 30,
+          "rate": 640,
+          "amount": 19200
+        }
+      ],
+      "transport": {
+        "bales": "1",
+        "transport": "Own",
+        "place": "Salem",
+        "lrNo": "",
+        "lrDate": "",
+        "lrThrough": "Direct delivery",
+        "weight": "12 kg",
+        "freight": "Paid",
+        "mode": "Paid"
+      },
+      "notes": "",
+      "totals": {
+        "gross": 19200,
+        "cashDiscount": 384,
+        "subTotal": 18816,
+        "cgst": 470.4,
+        "sgst": 470.4,
+        "igst": 0,
+        "taxTotal": 940.8,
+        "roundOff": 0.2,
+        "netTotal": 19757,
+        "interState": false
+      },
+      "createdAt": "2026-11-12T10:00:00.000Z"
+    },
+    {
+      "id": "seed-sale-395",
+      "invoiceNo": "395",
+      "date": "2026-11-05",
+      "partyId": "pty-mahalaxmi",
+      "lines": [
+        {
+          "itemId": "itm-chikankari",
+          "name": "Chikankari Cotton",
+          "hsn": "5208",
+          "unit": "Meters",
+          "qty": 20,
+          "rate": 1290,
+          "amount": 25800
+        }
+      ],
+      "transport": {
+        "bales": "1",
+        "transport": "VRL",
+        "place": "Salem",
+        "lrNo": "VRL-880012",
+        "lrDate": "05/11/2026",
+        "lrThrough": "Gugai",
+        "weight": "15 kg",
+        "freight": "To Pay",
+        "mode": "To Pay"
+      },
+      "notes": "",
+      "totals": {
+        "gross": 25800,
+        "cashDiscount": 516,
+        "subTotal": 25284,
+        "cgst": 0,
+        "sgst": 0,
+        "igst": 1264.2,
+        "taxTotal": 1264.2,
+        "roundOff": -0.2,
+        "netTotal": 26548,
+        "interState": true
+      },
+      "createdAt": "2026-11-05T10:00:00.000Z"
+    },
+    {
+      "id": "seed-sale-394",
+      "invoiceNo": "394",
+      "date": "2026-10-18",
+      "partyId": "pty-mahaveer",
+      "lines": [
+        {
+          "itemId": "itm-tussar",
+          "name": "Tussar Raw Silk",
+          "hsn": "5007",
+          "unit": "Meters",
+          "qty": 15,
+          "rate": 1180,
+          "amount": 17700
+        }
+      ],
+      "transport": {
+        "bales": "1",
+        "transport": "VRL",
+        "place": "Salem",
+        "lrNo": "VRL-877420",
+        "lrDate": "18/10/2026",
+        "lrThrough": "Gugai",
+        "weight": "10 kg",
+        "freight": "To Pay",
+        "mode": "To Pay"
+      },
+      "notes": "",
+      "totals": {
+        "gross": 17700,
+        "cashDiscount": 354,
+        "subTotal": 17346,
+        "cgst": 0,
+        "sgst": 0,
+        "igst": 867.3,
+        "taxTotal": 867.3,
+        "roundOff": -0.3,
+        "netTotal": 18213,
+        "interState": true
+      },
+      "createdAt": "2026-10-18T10:00:00.000Z"
+    },
+    {
+      "id": "seed-sale-393",
+      "invoiceNo": "393",
+      "date": "2026-09-22",
+      "partyId": "pty-sakthi-tex",
+      "lines": [
+        {
+          "itemId": "itm-jari-kattam",
+          "name": "50s Jari Kattam No 226",
+          "hsn": "540710",
+          "unit": "Pes",
+          "qty": 40,
+          "rate": 570,
+          "amount": 22800
+        }
+      ],
+      "transport": {
+        "bales": "2",
+        "transport": "Own",
+        "place": "Salem",
+        "lrNo": "",
+        "lrDate": "",
+        "lrThrough": "Direct delivery",
+        "weight": "48 kg",
+        "freight": "Paid",
+        "mode": "Paid"
+      },
+      "notes": "",
+      "totals": {
+        "gross": 22800,
+        "cashDiscount": 456,
+        "subTotal": 22344,
+        "cgst": 558.6,
+        "sgst": 558.6,
+        "igst": 0,
+        "taxTotal": 1117.2,
+        "roundOff": -0.2,
+        "netTotal": 23461,
+        "interState": false
+      },
+      "createdAt": "2026-09-22T10:00:00.000Z"
+    }
+  ],
+  "purchases": [
+    {
+      "id": "seed-PUR-001",
+      "purchaseNo": "PUR-001",
+      "supplierBillNo": "CCM/2412",
+      "date": "2026-12-20",
+      "partyId": "pty-coimbatore",
+      "lines": [
+        {
+          "itemId": "itm-cotton-yarn",
+          "name": "60s Count Cotton Yarn",
+          "hsn": "5205",
+          "unit": "Kg",
+          "qty": 200,
+          "rate": 250,
+          "amount": 50000
+        }
+      ],
+      "notes": "",
+      "totals": {
+        "gross": 50000,
+        "tax": 2500,
+        "cgst": 1250,
+        "sgst": 1250,
+        "igst": 0,
+        "roundOff": 0,
+        "netTotal": 52500,
+        "interState": false
+      },
+      "createdAt": "2026-12-20T11:00:00.000Z"
+    },
+    {
+      "id": "seed-PUR-002",
+      "purchaseNo": "PUR-002",
+      "supplierBillNo": "KWC/118",
+      "date": "2026-12-22",
+      "partyId": "pty-kanchi",
+      "lines": [
+        {
+          "itemId": "itm-kanjivaram",
+          "name": "Kanjivaram Pure Silk",
+          "hsn": "5007",
+          "unit": "Meters",
+          "qty": 12,
+          "rate": 3100,
+          "amount": 37200
+        }
+      ],
+      "notes": "",
+      "totals": {
+        "gross": 37200,
+        "tax": 1860,
+        "cgst": 930,
+        "sgst": 930,
+        "igst": 0,
+        "roundOff": 0,
+        "netTotal": 39060,
+        "interState": false
+      },
+      "createdAt": "2026-12-22T11:00:00.000Z"
+    },
+    {
+      "id": "seed-PUR-003",
+      "purchaseNo": "PUR-003",
+      "supplierBillNo": "BTH/76",
+      "date": "2026-12-15",
+      "partyId": "pty-bhagalpur",
+      "lines": [
+        {
+          "itemId": "itm-tussar",
+          "name": "Tussar Raw Silk",
+          "hsn": "5007",
+          "unit": "Meters",
+          "qty": 40,
+          "rate": 920,
+          "amount": 36800
+        }
+      ],
+      "notes": "",
+      "totals": {
+        "gross": 36800,
+        "tax": 1840,
+        "cgst": 0,
+        "sgst": 0,
+        "igst": 1840,
+        "roundOff": 0,
+        "netTotal": 38640,
+        "interState": true
+      },
+      "createdAt": "2026-12-15T11:00:00.000Z"
+    },
+    {
+      "id": "seed-PUR-004",
+      "purchaseNo": "PUR-004",
+      "supplierBillNo": "CCM/2389",
+      "date": "2026-11-28",
+      "partyId": "pty-coimbatore",
+      "lines": [
+        {
+          "itemId": "itm-viscose-yarn",
+          "name": "2/120s Viscose Yarn",
+          "hsn": "5403",
+          "unit": "Kg",
+          "qty": 100,
+          "rate": 220,
+          "amount": 22000
+        }
+      ],
+      "notes": "",
+      "totals": {
+        "gross": 22000,
+        "tax": 1100,
+        "cgst": 550,
+        "sgst": 550,
+        "igst": 0,
+        "roundOff": 0,
+        "netTotal": 23100,
+        "interState": false
+      },
+      "createdAt": "2026-11-28T11:00:00.000Z"
+    }
+  ],
+  "entries": [
+    {
+      "id": "seed-rcp-001",
+      "kind": "Receipt",
+      "no": "RCP-001",
+      "date": "2026-12-26",
+      "partyId": "pty-sakthi-silks",
+      "amount": 10000,
+      "mode": "UPI",
+      "reference": "UTR 6412 8891 2026",
+      "notes": "Part payment against invoice 398.",
+      "createdAt": "2026-12-26T12:00:00.000Z"
+    },
+    {
+      "id": "seed-rcp-002",
+      "kind": "Receipt",
+      "no": "RCP-002",
+      "date": "2026-12-29",
+      "partyId": "pty-mahaveer",
+      "amount": 5000,
+      "mode": "Cash",
+      "reference": "",
+      "notes": "Cash received at the shop.",
+      "createdAt": "2026-12-29T12:00:00.000Z"
+    },
+    {
+      "id": "seed-rcp-003",
+      "kind": "Receipt",
+      "no": "RCP-003",
+      "date": "2026-11-20",
+      "partyId": "pty-mahalaxmi",
+      "amount": 30000,
+      "mode": "NEFT",
+      "reference": "NEFT HDFC 911204",
+      "notes": "Against October and November supplies.",
+      "createdAt": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "id": "seed-pay-001",
+      "kind": "Payment",
+      "no": "PAY-001",
+      "date": "2026-12-23",
+      "partyId": "pty-coimbatore",
+      "amount": 20000,
+      "mode": "Bank",
+      "reference": "NEFT 7741902",
+      "notes": "Part payment against PUR-001.",
+      "createdAt": "2026-12-23T12:00:00.000Z"
+    },
+    {
+      "id": "seed-pay-002",
+      "kind": "Payment",
+      "no": "PAY-002",
+      "date": "2026-12-27",
+      "partyId": "pty-kanchi",
+      "amount": 15000,
+      "mode": "Cheque",
+      "reference": "CHQ 440192",
+      "notes": "Against PUR-002.",
+      "createdAt": "2026-12-27T12:00:00.000Z"
+    },
+    {
+      "id": "seed-pay-003",
+      "kind": "Payment",
+      "no": "PAY-003",
+      "date": "2026-12-05",
+      "partyId": "pty-coimbatore",
+      "amount": 10000,
+      "mode": "UPI",
+      "reference": "UTR 6405 2210 4420",
+      "notes": "Advance against November yarn purchase.",
+      "createdAt": "2026-12-05T12:00:00.000Z"
+    }
+  ],
+  "challans": [
+    {
+      "id": "seed-dc-001",
+      "dcNo": "DC-001",
+      "date": "2026-12-28",
+      "partyId": "pty-mahaveer",
+      "lines": [
+        {
+          "itemId": "itm-jari-kattam",
+          "name": "50s Jari Kattam No 226",
+          "hsn": "540710",
+          "unit": "Pes",
+          "qty": 60
+        }
+      ],
+      "bales": "3",
+      "vehicle": "TN 30 AB 4421",
+      "lrNo": "VRL-884210",
+      "lrDate": "28/12/2026",
+      "through": "Gugai",
+      "place": "Salem",
+      "notes": "Delivered along with invoice 399.",
+      "createdAt": "2026-12-28T12:30:00.000Z"
+    },
+    {
+      "id": "seed-dc-002",
+      "dcNo": "DC-002",
+      "date": "2026-12-24",
+      "partyId": "pty-sakthi-silks",
+      "lines": [
+        {
+          "itemId": "itm-kanjivaram",
+          "name": "Kanjivaram Pure Silk",
+          "hsn": "5007",
+          "unit": "Meters",
+          "qty": 6
+        },
+        {
+          "itemId": "itm-tussar",
+          "name": "Tussar Raw Silk",
+          "hsn": "5007",
+          "unit": "Meters",
+          "qty": 4
+        }
+      ],
+      "bales": "2",
+      "vehicle": "TN 33 CD 9087",
+      "lrNo": "KPN-55214",
+      "lrDate": "24/12/2026",
+      "through": "Erode",
+      "place": "Salem",
+      "notes": "Delivered along with invoice 398.",
+      "createdAt": "2026-12-24T12:30:00.000Z"
+    }
+  ]
+}
