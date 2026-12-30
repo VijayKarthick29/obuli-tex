@@ -1,12 +1,26 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Database, Download, KeyRound, RotateCcw, Save, ShieldCheck, Trash2, Undo2, Upload } from 'lucide-react';
 import type { ErpDb } from '../../lib/erp';
 import { downloadJson } from '../../lib/erp';
 import type { ErpActions } from '../../hooks/useErp';
-import { clearCustomPassword, hasCustomPassword, setCustomPassword } from '../../lib/auth';
+import {
+  DEFAULT_PASSWORD,
+  clearCustomPassword,
+  getSessionPassword,
+  hasCustomPassword,
+  setCustomPassword,
+  updateSessionPassword,
+} from '../../lib/auth';
+import {
+  changeCloudPassword,
+  fetchCloudAuthStatus,
+  getCachedCustomPassword,
+  resetCloudPassword,
+} from '../../lib/cloud';
 import { COMPANY } from '../../data/site';
 import { EXTRA_LEGACY_KEYS, LEGACY_SHORTCUTS } from './nav';
 import { PageHeader } from './shared';
+import { useReadOnly } from './readOnly';
 
 interface UtilitiesProps {
   db: ErpDb;
@@ -16,17 +30,34 @@ interface UtilitiesProps {
 }
 
 export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProps) {
+  const readOnly = useReadOnly();
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
-  const [customPw, setCustomPw] = useState(() => hasCustomPassword());
+  const [customPw, setCustomPw] = useState(() => {
+    const cached = getCachedCustomPassword();
+    return cached !== null ? cached : hasCustomPassword();
+  });
+  const [cloudPw, setCloudPw] = useState(() => getCachedCustomPassword() !== null);
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
   const [pwError, setPwError] = useState('');
   const [pwBusy, setPwBusy] = useState(false);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetchCloudAuthStatus().then(status => {
+      if (cancelled || !status.available) return;
+      setCloudPw(true);
+      setCustomPw(status.custom);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const handlePasswordUpdate = async (event: FormEvent) => {
     event.preventDefault();
-    if (pwBusy) return;
+    if (pwBusy || readOnly) return;
     if (newPw.length < 6) {
       setPwError('Password needs at least 6 characters.');
       return;
@@ -38,26 +69,50 @@ export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProp
     setPwBusy(true);
     setPwError('');
     try {
-      await setCustomPassword(newPw);
+      const cloud = await changeCloudPassword(getSessionPassword(), newPw);
+      if (cloud.available) {
+        if (!cloud.ok) {
+          setPwError(cloud.error || 'Could not update the owner password.');
+          return;
+        }
+        updateSessionPassword(newPw);
+      } else {
+        await setCustomPassword(newPw);
+      }
       setCustomPw(true);
       setNewPw('');
       setConfirmPw('');
       onToast('Owner password updated');
     } catch {
-      setPwError('Could not save the password in this browser.');
+      setPwError('Could not save the password.');
     } finally {
       setPwBusy(false);
     }
   };
 
-  const resetPassword = () => {
-    if (!window.confirm('Reset the workspace to the default owner password?')) return;
-    clearCustomPassword();
-    setCustomPw(false);
-    setNewPw('');
-    setConfirmPw('');
+  const resetPassword = async () => {
+    if (readOnly) return;
+    if (!window.confirm('Reset the owner password to the default password?')) return;
+    setPwBusy(true);
     setPwError('');
-    onToast('Password reset to default');
+    try {
+      const cloud = await resetCloudPassword(getSessionPassword());
+      if (cloud.available) {
+        if (!cloud.ok) {
+          setPwError(cloud.error || 'Could not reset the owner password.');
+          return;
+        }
+        updateSessionPassword(DEFAULT_PASSWORD);
+      } else {
+        clearCustomPassword();
+      }
+      setCustomPw(false);
+      setNewPw('');
+      setConfirmPw('');
+      onToast('Password reset to default');
+    } finally {
+      setPwBusy(false);
+    }
   };
 
   const counts = [
@@ -76,7 +131,7 @@ export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProp
   };
 
   const handleFile = (file: File | undefined) => {
-    if (!file) return;
+    if (!file || readOnly) return;
     setBusy(true);
     const reader = new FileReader();
     reader.onload = () => {
@@ -95,23 +150,27 @@ export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProp
   };
 
   const loadDemo = () => {
+    if (readOnly) return;
     if (!window.confirm('Replace the current working books with the demo ledger? Nothing is saved until you press Save.')) return;
     actions.resetDemo();
     onToast('Demo books loaded — press Save to keep them');
   };
 
   const clearBooks = () => {
+    if (readOnly) return;
     if (!window.confirm('Clear all parties, items and transactions from the working books? Nothing is saved until you press Save.')) return;
     actions.clearAll();
     onToast('Working books cleared — press Save to keep it');
   };
 
-  const saveNow = () => {
-    const ok = actions.saveBooks();
-    onToast(ok ? 'Books saved to this browser' : 'Could not save — browser storage is blocked or full');
+  const saveNow = async () => {
+    if (readOnly) return;
+    const result = await actions.saveBooks();
+    onToast(result.message);
   };
 
   const revert = () => {
+    if (readOnly) return;
     if (!window.confirm('Discard unsaved changes and reload the last saved books?')) return;
     actions.discardChanges();
     onToast('Unsaved changes discarded');
@@ -130,16 +189,22 @@ export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProp
           <p className="mb-4 text-sm leading-relaxed text-white/50">
             Entries are held in this tab as unsaved work. Press <span className="text-white/80">Save</span> (top bar or{' '}
             <kbd className="rounded border border-white/15 bg-black/30 px-1.5 py-0.5 font-mono text-[10px] text-[#F0C75E]">Ctrl+S</kbd>)
-            to write the books to this browser&rsquo;s local storage under{' '}
-            <code className="font-mono text-[11px] text-white/65">obuli-tex-workspace-v1</code>. Leaving without saving discards the unsaved entries.
+            to publish the books to the shared ledger — everyone, on any PC or mobile, then sees the saved books
+            read-only. Leaving without saving discards the unsaved entries.
           </p>
 
           <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-3.5 py-3 text-xs">
             <span
-              className={`h-2 w-2 shrink-0 rounded-full ${dirty ? 'bg-amber-300' : 'bg-emerald-400'}`}
+              className={`h-2 w-2 shrink-0 rounded-full ${readOnly ? 'bg-sky-400' : dirty ? 'bg-amber-300' : 'bg-emerald-400'}`}
               aria-hidden="true"
             />
-            <span className="text-white/65">{dirty ? 'You have unsaved changes.' : 'All changes are saved in this browser.'}</span>
+            <span className="text-white/65">
+              {readOnly
+                ? 'Read-only view — owner login is required to add, edit or save books.'
+                : dirty
+                  ? 'You have unsaved changes.'
+                  : 'All changes are saved and shared.'}
+            </span>
           </div>
 
           <div className="mb-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -152,60 +217,68 @@ export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProp
           </div>
 
           <div className="flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              onClick={saveNow}
-              disabled={!dirty}
-              className="btn-gold px-5 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Save className="h-3.5 w-3.5" aria-hidden="true" />
-              {dirty ? 'Save books' : 'Books saved'}
-            </button>
-            <button
-              type="button"
-              onClick={revert}
-              disabled={!dirty}
-              className="btn-ghost px-5 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Discard unsaved changes
-            </button>
+            {!readOnly && (
+              <>
+                <button
+                  type="button"
+                  onClick={saveNow}
+                  disabled={!dirty}
+                  className="btn-gold px-5 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                  {dirty ? 'Save books' : 'Books saved'}
+                </button>
+                <button
+                  type="button"
+                  onClick={revert}
+                  disabled={!dirty}
+                  className="btn-ghost px-5 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Discard unsaved changes
+                </button>
+              </>
+            )}
             <button type="button" onClick={backup} className="btn-ghost px-5 py-2.5 text-xs">
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Download backup
             </button>
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              disabled={busy}
-              className="btn-ghost px-5 py-2.5 text-xs"
-            >
-              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-              {busy ? 'Restoring…' : 'Restore backup'}
-            </button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="application/json,.json"
-              className="hidden"
-              onChange={event => handleFile(event.target.files?.[0])}
-            />
-            <button
-              type="button"
-              onClick={loadDemo}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-xs text-white/75 transition-colors hover:border-[#D4AF37]/50 hover:text-[#F7E7B4]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Load demo books
-            </button>
-            <button
-              type="button"
-              onClick={clearBooks}
-              className="inline-flex items-center gap-2 rounded-full border border-rose-400/30 px-5 py-2.5 text-xs text-rose-300 transition-colors hover:bg-rose-400/10"
-            >
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Clear all books
-            </button>
+            {!readOnly && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={busy}
+                  className="btn-ghost px-5 py-2.5 text-xs"
+                >
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  {busy ? 'Restoring…' : 'Restore backup'}
+                </button>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  onChange={event => handleFile(event.target.files?.[0])}
+                />
+                <button
+                  type="button"
+                  onClick={loadDemo}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-xs text-white/75 transition-colors hover:border-[#D4AF37]/50 hover:text-[#F7E7B4]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Load demo books
+                </button>
+                <button
+                  type="button"
+                  onClick={clearBooks}
+                  className="inline-flex items-center gap-2 rounded-full border border-rose-400/30 px-5 py-2.5 text-xs text-rose-300 transition-colors hover:bg-rose-400/10"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Clear all books
+                </button>
+              </>
+            )}
           </div>
         </section>
 
@@ -261,66 +334,73 @@ export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProp
             </span>
           </div>
           <p className="mb-4 max-w-2xl text-sm leading-relaxed text-white/50">
-            The password protects the billing workspace on this browser. It is stored as a hash in local storage; the
-            storefront stays public. Changing it takes effect the next time the workspace is locked or opened in a new
-            tab.
+            {readOnly
+              ? 'The owner password protects adding, editing and saving the shared books. Sign in as the owner to change it.'
+              : cloudPw
+                ? 'The password protects editing the shared books on every device. It is checked by the cloud API and stored there only as a hash; visitors can still view the books read-only.'
+                : 'The password protects editing the billing workspace on this browser. It is stored as a hash in local storage; the storefront and read-only books stay public. Connect the cloud API to share one owner password across devices.'}
           </p>
-          <form onSubmit={handlePasswordUpdate} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
-            <div>
-              <label htmlFor="new-owner-pw" className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
-                New password
-              </label>
-              <input
-                id="new-owner-pw"
-                type="password"
-                value={newPw}
-                onChange={event => {
-                  setNewPw(event.target.value);
-                  if (pwError) setPwError('');
-                }}
-                autoComplete="new-password"
-                placeholder="At least 6 characters"
-                className="field-input"
-              />
-            </div>
-            <div>
-              <label htmlFor="confirm-owner-pw" className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
-                Confirm password
-              </label>
-              <input
-                id="confirm-owner-pw"
-                type="password"
-                value={confirmPw}
-                onChange={event => {
-                  setConfirmPw(event.target.value);
-                  if (pwError) setPwError('');
-                }}
-                autoComplete="new-password"
-                placeholder="Repeat new password"
-                className="field-input"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={pwBusy}
-              className="btn-gold justify-center px-5 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              {pwBusy ? 'Updating…' : 'Update password'}
-            </button>
-          </form>
-          {pwError && (
-            <p role="alert" className="mt-2.5 text-xs text-rose-300">
-              {pwError}
-            </p>
-          )}
-          {customPw && (
-            <button
-              type="button"
-              onClick={resetPassword}
-              className="mt-3 text-xs text-white/45 underline decoration-white/20 underline-offset-4 transition-colors hover:text-[#F7E7B4]"
-            >
-              Reset to default password
-            </button>
+          {!readOnly && (
+            <>
+              <form onSubmit={handlePasswordUpdate} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+                <div>
+                  <label htmlFor="new-owner-pw" className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
+                    New password
+                  </label>
+                  <input
+                    id="new-owner-pw"
+                    type="password"
+                    value={newPw}
+                    onChange={event => {
+                      setNewPw(event.target.value);
+                      if (pwError) setPwError('');
+                    }}
+                    autoComplete="new-password"
+                    placeholder="At least 6 characters"
+                    className="field-input"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="confirm-owner-pw" className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
+                    Confirm password
+                  </label>
+                  <input
+                    id="confirm-owner-pw"
+                    type="password"
+                    value={confirmPw}
+                    onChange={event => {
+                      setConfirmPw(event.target.value);
+                      if (pwError) setPwError('');
+                    }}
+                    autoComplete="new-password"
+                    placeholder="Repeat new password"
+                    className="field-input"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={pwBusy}
+                  className="btn-gold justify-center px-5 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  {pwBusy ? 'Updating…' : 'Update password'}
+                </button>
+              </form>
+              {pwError && (
+                <p role="alert" className="mt-2.5 text-xs text-rose-300">
+                  {pwError}
+                </p>
+              )}
+              {customPw && (
+                <button
+                  type="button"
+                  onClick={resetPassword}
+                  disabled={pwBusy}
+                  className="mt-3 text-xs text-white/45 underline decoration-white/20 underline-offset-4 transition-colors hover:text-[#F7E7B4] disabled:opacity-40"
+                >
+                  Reset to default password
+                </button>
+              )}
+            </>
           )}
         </section>
 

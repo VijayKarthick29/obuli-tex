@@ -22,16 +22,14 @@ export default function App() {
     open: false,
     module: 'dashboard',
   });
-  const [gate, setGate] = useState<{ module: WorkspaceModule } | null>(null);
+  const [gateOpen, setGateOpen] = useState(false);
+  const [ownerUnlocked, setOwnerUnlocked] = useState<boolean>(() => isUnlocked());
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const toastTimer = useRef<number | null>(null);
 
+  // Everyone can open the workspace read-only; editing needs the owner login.
   const openWorkspace = useCallback((module: WorkspaceModule = 'dashboard') => {
-    if (isUnlocked()) {
-      setWorkspace({ open: true, module });
-      return;
-    }
-    setGate({ module });
+    setWorkspace({ open: true, module });
   }, []);
 
   const exitWorkspace = useCallback(() => {
@@ -40,8 +38,9 @@ export default function App() {
 
   const lockWorkspace = useCallback(() => {
     lockSession();
-    setWorkspace(prev => ({ ...prev, open: false }));
-    setGate(null);
+    setOwnerUnlocked(false);
+    setGateOpen(false);
+    setWorkspace(prev => ({ ...prev, open: true }));
   }, []);
 
   const showToast = useCallback((message: string) => {
@@ -59,7 +58,7 @@ export default function App() {
     };
   }, []);
 
-  // Keep the owner session alive while the workspace is open; close it after 30 minutes idle.
+  // Keep the owner session alive while unlocked; drop back to read-only after 30 minutes idle.
   useEffect(() => {
     if (!workspace.open) return undefined;
     let lastTouch = 0;
@@ -70,20 +69,22 @@ export default function App() {
       touchSession();
     };
     const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
-    for (const name of events) window.addEventListener(name, recordActivity, { passive: true });
-    touchSession();
+    if (ownerUnlocked) {
+      for (const name of events) window.addEventListener(name, recordActivity, { passive: true });
+      touchSession();
+    }
     const timer = window.setInterval(() => {
-      if (!isUnlocked()) {
+      if (ownerUnlocked && !isUnlocked()) {
         lockSession();
-        setWorkspace(prev => ({ ...prev, open: false }));
-        showToast('Workspace locked after 30 minutes idle');
+        setOwnerUnlocked(false);
+        showToast('Owner session locked after 30 minutes idle — now read-only');
       }
     }, 15_000);
     return () => {
       for (const name of events) window.removeEventListener(name, recordActivity);
       window.clearInterval(timer);
     };
-  }, [workspace.open, showToast]);
+  }, [workspace.open, ownerUnlocked, showToast]);
 
   const addToBasket = useCallback(
     (fabricId: string, meters: number) => {
@@ -157,17 +158,22 @@ export default function App() {
       <Footer />
 
       {workspace.open && (
-        <Workspace onExit={exitWorkspace} onLock={lockWorkspace} initialModule={workspace.module} />
+        <Workspace
+          onExit={exitWorkspace}
+          onLock={lockWorkspace}
+          onLogin={() => setGateOpen(true)}
+          locked={!ownerUnlocked}
+          initialModule={workspace.module}
+        />
       )}
 
-      {gate && !workspace.open && (
+      {gateOpen && (
         <WorkspaceGate
           onUnlocked={() => {
-            const target = gate.module;
-            setGate(null);
-            setWorkspace({ open: true, module: target });
+            setGateOpen(false);
+            setOwnerUnlocked(true);
           }}
-          onCancel={() => setGate(null)}
+          onCancel={() => setGateOpen(false)}
         />
       )}
 

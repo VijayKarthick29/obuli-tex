@@ -2,10 +2,12 @@
 // site: it keeps casual visitors off the books, not a substitute for a server.
 
 // Fallback owner password, stored only as its SHA-256 digest ("Obuli@2026").
+export const DEFAULT_PASSWORD = 'Obuli@2026';
 const DEFAULT_PASSWORD_HASH = 'c35401446a86e80e6e86444e7991616cb875c9d51bb0817c368667c9943a74d1';
 
 const SESSION_UNLOCKED_KEY = 'obuli-tex-unlocked-v1';
 const SESSION_ACTIVITY_KEY = 'obuli-tex-unlocked-at-v1';
+const SESSION_PASSWORD_KEY = 'obuli-tex-key-v1';
 const CUSTOM_AUTH_KEY = 'obuli-tex-auth-v1';
 const IDLE_LIMIT_MS = 30 * 60 * 1000;
 
@@ -72,13 +74,32 @@ export const clearCustomPassword = (): void => {
   }
 };
 
-export const markUnlocked = (): void => {
+export const markUnlocked = (password: string): void => {
   try {
     const now = String(Date.now());
     window.sessionStorage.setItem(SESSION_UNLOCKED_KEY, '1');
     window.sessionStorage.setItem(SESSION_ACTIVITY_KEY, now);
+    window.sessionStorage.setItem(SESSION_PASSWORD_KEY, password);
   } catch {
     // Session storage unavailable — unlock holds for this render only.
+  }
+};
+
+export const getSessionPassword = (): string => {
+  try {
+    return window.sessionStorage.getItem(SESSION_PASSWORD_KEY) ?? '';
+  } catch {
+    return '';
+  }
+};
+
+export const updateSessionPassword = (password: string): void => {
+  try {
+    if (window.sessionStorage.getItem(SESSION_UNLOCKED_KEY) === '1') {
+      window.sessionStorage.setItem(SESSION_PASSWORD_KEY, password);
+    }
+  } catch {
+    // Ignore storage failures.
   }
 };
 
@@ -96,6 +117,7 @@ export const lockSession = (): void => {
   try {
     window.sessionStorage.removeItem(SESSION_UNLOCKED_KEY);
     window.sessionStorage.removeItem(SESSION_ACTIVITY_KEY);
+    window.sessionStorage.removeItem(SESSION_PASSWORD_KEY);
   } catch {
     // Ignore storage failures.
   }

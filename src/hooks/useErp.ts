@@ -1,4 +1,6 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { getSessionPassword } from '../lib/auth';
+import { fetchCloudBooks, saveCloudBooks } from '../lib/cloud';
 import type {
   ChallanLine,
   DeliveryChallan,
@@ -88,13 +90,13 @@ export interface ErpActions {
   resetDemo: () => void;
   clearAll: () => void;
   importDb: (text: string) => boolean;
-  saveBooks: () => boolean;
+  saveBooks: () => Promise<{ ok: boolean; message: string }>;
   discardChanges: () => void;
 }
 
 const nowISO = (): string => new Date().toISOString();
 
-export function useErp(): {
+export function useErp(readOnly = false): {
   db: ErpDb;
   dirty: boolean;
   lastSavedAt: number | null;
@@ -104,10 +106,43 @@ export function useErp(): {
   const [dirty, setDirty] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
   const dbRef = useRef<ErpDb>(db);
+  const dirtyRef = useRef(false);
+  const readOnlyRef = useRef(readOnly);
+
+  // Pull the shared books from the cloud when the API is live (Vercel). Visitors and
+  // the owner both see the same books; local cache/seed is the offline fallback.
+  useEffect(() => {
+    let cancelled = false;
+    fetchCloudBooks().then(({ available, books }) => {
+      if (cancelled || !available || !books || dirtyRef.current) return;
+      dbRef.current = books;
+      setDb(books);
+      saveDb(books);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Losing the owner login (Lock or idle timeout) drops unsaved edits so they
+  // cannot linger in a read-only view.
+  useEffect(() => {
+    readOnlyRef.current = readOnly;
+    if (readOnly && dirtyRef.current) {
+      const fresh = loadDb();
+      dbRef.current = fresh;
+      dirtyRef.current = false;
+      setDb(fresh);
+      setDirty(false);
+    }
+  }, [readOnly]);
 
   // Every entry edits the in-memory books and marks them dirty; only saveBooks writes to storage.
+  // Hard stop: a read-only visitor (no owner login) can never mutate the books.
   const commit = useCallback((next: ErpDb) => {
+    if (readOnlyRef.current) return;
     dbRef.current = next;
+    dirtyRef.current = true;
     setDb(next);
     setDirty(true);
   }, []);
@@ -312,6 +347,7 @@ export function useErp(): {
 
   const importDb = useCallback(
     (text: string): boolean => {
+      if (readOnlyRef.current) return false;
       const parsed = parseDbJson(text);
       if (!parsed) return false;
       commit(parsed);
@@ -320,18 +356,39 @@ export function useErp(): {
     [commit],
   );
 
-  const saveBooks = useCallback((): boolean => {
-    const ok = saveDb(dbRef.current);
-    if (ok) {
+  const saveBooks = useCallback(async (): Promise<{ ok: boolean; message: string }> => {
+    if (readOnlyRef.current) return { ok: false, message: 'Owner login required to save' };
+    const books = dbRef.current;
+    const localOk = saveDb(books);
+    const cloud = await saveCloudBooks(books, getSessionPassword());
+    if (cloud.available) {
+      if (!cloud.ok) {
+        return {
+          ok: false,
+          message:
+            cloud.error === 'Owner password required.' || cloud.error === 'Current owner password is wrong.'
+              ? 'Owner login expired — lock and login again'
+              : cloud.error || 'Could not save to the shared books',
+        };
+      }
+      dirtyRef.current = false;
       setDirty(false);
       setLastSavedAt(Date.now());
+      return { ok: true, message: 'Books saved for everyone' };
     }
-    return ok;
+    if (localOk) {
+      dirtyRef.current = false;
+      setDirty(false);
+      setLastSavedAt(Date.now());
+      return { ok: true, message: 'Books saved in this browser' };
+    }
+    return { ok: false, message: 'Could not save — browser storage is blocked or full' };
   }, []);
 
   const discardChanges = useCallback(() => {
     const fresh = loadDb();
     dbRef.current = fresh;
+    dirtyRef.current = false;
     setDb(fresh);
     setDirty(false);
   }, []);

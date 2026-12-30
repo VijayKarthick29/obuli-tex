@@ -16,6 +16,7 @@ import type { ErpActions } from '../../hooks/useErp';
 import Modal from './Modal';
 import InvoicePreview from '../InvoicePreview';
 import { EmptyState, PageHeader, StatusPill } from './shared';
+import { useReadOnly } from './readOnly';
 
 interface SalesProps {
   db: ErpDb;
@@ -66,13 +67,14 @@ const TRANSPORT_FIELDS: Array<{ key: keyof TransportDetails; label: string; plac
 ];
 
 export default function Sales({ db, actions, createSignal, onToast }: SalesProps) {
+  const readOnly = useReadOnly();
   const customers = useMemo(
     () => db.parties.filter(party => party.type !== 'Supplier'),
     [db.parties],
   );
   const sellableParties = customers.length > 0 ? customers : db.parties;
 
-  const [formOpen, setFormOpen] = useState(createSignal > 0);
+  const [formOpen, setFormOpen] = useState(createSignal > 0 && !readOnly);
   const [draft, setDraft] = useState<DraftSale>(() => blankDraft(sellableParties[0]?.id ?? ''));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [preview, setPreview] = useState<SaleInvoice | null>(null);
@@ -99,6 +101,7 @@ export default function Sales({ db, actions, createSignal, onToast }: SalesProps
   const totals = computeTotals(gross, party?.state ?? 'Tamil Nadu');
 
   const openForm = () => {
+    if (readOnly) return;
     setDraft(blankDraft(sellableParties[0]?.id ?? ''));
     setErrors({});
     setFormOpen(true);
@@ -134,6 +137,7 @@ export default function Sales({ db, actions, createSignal, onToast }: SalesProps
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    if (readOnly) return;
     const found: Record<string, string> = {};
     if (!draft.partyId) found.party = 'Choose a customer ledger.';
     if (!draft.date) found.date = 'Choose an invoice date.';
@@ -200,6 +204,7 @@ export default function Sales({ db, actions, createSignal, onToast }: SalesProps
   };
 
   const handleDelete = (sale: SaleInvoice) => {
+    if (readOnly) return;
     if (!window.confirm(`Delete invoice #${sale.invoiceNo}? Stock and ledger will be restored.`)) return;
     actions.deleteSale(sale.id);
     onToast(`Invoice #${sale.invoiceNo} deleted — press Save to keep books`);
@@ -229,10 +234,12 @@ export default function Sales({ db, actions, createSignal, onToast }: SalesProps
           className="field-input w-44 py-2.5 text-xs"
           aria-label="Search sales invoices"
         />
-        <button type="button" onClick={openForm} className="btn-gold px-5 py-2.5 text-xs">
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          New sales bill
-        </button>
+        {!readOnly && (
+          <button type="button" onClick={openForm} className="btn-gold px-5 py-2.5 text-xs">
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            New sales bill
+          </button>
+        )}
       </PageHeader>
 
       {sortedSales.length === 0 ? (
@@ -280,15 +287,17 @@ export default function Sales({ db, actions, createSignal, onToast }: SalesProps
                           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                           View / Print
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(sale)}
-                          className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-rose-400/50 hover:text-rose-300"
-                          aria-label={`Delete invoice ${sale.invoiceNo}`}
-                          title="Delete"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
+                        {!readOnly && (
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(sale)}
+                            className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-rose-400/50 hover:text-rose-300"
+                            aria-label={`Delete invoice ${sale.invoiceNo}`}
+                            title="Delete"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -299,7 +308,7 @@ export default function Sales({ db, actions, createSignal, onToast }: SalesProps
         </div>
       )}
 
-      {formOpen && (
+      {formOpen && !readOnly && (
         <Modal
           title="Sales Entry"
           subtitle="Bill-book tax invoice with 2% cash discount and GST — stock and ledger update on save."

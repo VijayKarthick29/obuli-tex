@@ -1,4 +1,9 @@
 import type { ReactNode } from 'react';
+import { ReadOnlyContext } from './readOnly';
+
+export function ReadOnlyProvider({ value, children }: { value: boolean; children: ReactNode }) {
+  return <ReadOnlyContext.Provider value={value}>{children}</ReadOnlyContext.Provider>;
+}
 
 export function PageHeader({
   title,

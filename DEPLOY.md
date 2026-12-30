@@ -69,8 +69,23 @@ The site is responsive and works in any mobile browser. For an app icon on the h
 
 ---
 
+## Shared books across PC and mobile (Vercel serverless API)
+
+The Vercel deployment ships `api/workspace.js` at `/api/workspace`:
+
+- **Everyone** on any PC or mobile opens the workspace read-only and sees the same saved books.
+- **Owner** logs in with the owner password (default `Obuli@2026`) to add, edit and press Save. Saves are written to `data/books.json` in the GitHub repo (`VijayKarthick29/obuli-tex`).
+- The owner password is verified server-side; its SHA-256 hash lives in `data/auth.json` (created when the owner changes the password in Utilities). Reset with `POST /api/workspace {"action":"reset-password","password":"<current>"}`.
+- Set these Vercel environment variables (Project → Settings → Environment Variables, or `vercel env add`):
+  - `GITHUB_DATA_TOKEN` — fine-grained GitHub token with **Contents: Read and write** on `VijayKarthick29/obuli-tex` (required for saving books and password changes).
+  - `GITHUB_DATA_REPO` — optional, defaults to `VijayKarthick29/obuli-tex`.
+  - `GITHUB_DATA_BRANCH` — optional, defaults to `main`.
+- Redeploy after adding env vars: `npx vercel --prod`.
+
+Other static hosts (Netlify, Cloudflare Pages, GitHub Pages) have no `/api/workspace`, so they fall back to browser-local books and the browser-local owner password — visitors there see only their own local copy.
+
 ## Notes
 
-- Workspace data (ledgers, invoices, settings) lives in each browser's `localStorage` — phone and PC keep separate books unless exported/restored via Utilities → Backup / Restore.
+- On Vercel, workspace data (ledgers, invoices, settings) is shared through `data/books.json` and cached in each browser's `localStorage` for offline fallback. On static hosts without the API, data lives only in each browser's `localStorage` — export/restore via Utilities → Backup / Restore.
 - Every rebuild needs `npm run build` first; `obuli-tex-dist.zip` must be regenerated from `dist/` if code changes.
 - HTTPS is automatic on all four hosts.

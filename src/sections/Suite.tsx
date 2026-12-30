@@ -123,8 +123,9 @@ export default function Suite({ onOpenWorkspace }: SuiteProps) {
             <p className="text-base leading-relaxed text-white/60">
               Every menu from the Obuli Tex accounting software — ledgers, items, sales, purchase, receipts,
               payments, delivery challans, packing slips, rate lists and reports — now a clean workspace
-              built for phone and desktop. Entries save only when you press Save, the Fin key habits still work,
-              and the billing desk stays locked behind the owner password — visitors can only browse the storefront.
+              built for phone and desktop. Everyone can view the shared books read-only on any device; the owner
+              logs in with the password to add, edit or save entries. Entries save only when you press Save, and the
+              Fin key habits still work.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button type="button" onClick={() => onOpenWorkspace()} className="btn-gold px-6 py-3 text-sm">
@@ -135,7 +136,7 @@ export default function Suite({ onOpenWorkspace }: SuiteProps) {
               </a>
             </div>
             <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/35">
-              Owner password required · Billing stays private
+              Everyone views read-only · Owner password required to edit
             </p>
           </div>
         </div>

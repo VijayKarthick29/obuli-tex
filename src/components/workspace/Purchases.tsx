@@ -13,6 +13,7 @@ import { round2 } from '../../lib/invoice';
 import type { ErpActions } from '../../hooks/useErp';
 import Modal from './Modal';
 import { EmptyState, PageHeader, StatusPill } from './shared';
+import { useReadOnly } from './readOnly';
 
 interface PurchasesProps {
   db: ErpDb;
@@ -51,10 +52,11 @@ const blankPurchase = (partyId: string): DraftPurchase => ({
 });
 
 export default function Purchases({ db, actions, createSignal, onToast }: PurchasesProps) {
+  const readOnly = useReadOnly();
   const suppliers = useMemo(() => db.parties.filter(party => party.type !== 'Customer'), [db.parties]);
   const buyableParties = suppliers.length > 0 ? suppliers : db.parties;
 
-  const [formOpen, setFormOpen] = useState(createSignal > 0);
+  const [formOpen, setFormOpen] = useState(createSignal > 0 && !readOnly);
   const [draft, setDraft] = useState<DraftPurchase>(() => blankPurchase(buyableParties[0]?.id ?? ''));
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -70,6 +72,7 @@ export default function Purchases({ db, actions, createSignal, onToast }: Purcha
   const totals = computePurchaseTotals(gross, party?.state ?? 'Tamil Nadu');
 
   const openForm = () => {
+    if (readOnly) return;
     setDraft(blankPurchase(buyableParties[0]?.id ?? ''));
     setErrors({});
     setFormOpen(true);
@@ -101,6 +104,7 @@ export default function Purchases({ db, actions, createSignal, onToast }: Purcha
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    if (readOnly) return;
     const found: Record<string, string> = {};
     if (!draft.partyId) found.party = 'Choose a supplier ledger.';
     if (!draft.date) found.date = 'Choose the purchase date.';
@@ -148,6 +152,7 @@ export default function Purchases({ db, actions, createSignal, onToast }: Purcha
   };
 
   const handleDelete = (purchase: PurchaseEntry) => {
+    if (readOnly) return;
     if (!window.confirm(`Delete ${purchase.purchaseNo}? Stock and supplier ledger will be adjusted.`)) return;
     actions.deletePurchase(purchase.id);
     onToast(`${purchase.purchaseNo} deleted — press Save to keep books`);
@@ -164,10 +169,12 @@ export default function Purchases({ db, actions, createSignal, onToast }: Purcha
   return (
     <div>
       <PageHeader title="Purchase Entry" subtitle="Legacy F6 · Purchase Entry">
-        <button type="button" onClick={openForm} className="btn-gold px-5 py-2.5 text-xs">
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          New purchase
-        </button>
+        {!readOnly && (
+          <button type="button" onClick={openForm} className="btn-gold px-5 py-2.5 text-xs">
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            New purchase
+          </button>
+        )}
       </PageHeader>
 
       {sortedPurchases.length === 0 ? (
@@ -206,15 +213,17 @@ export default function Purchases({ db, actions, createSignal, onToast }: Purcha
                     <td className="px-4 py-3 text-right font-mono text-xs text-white/60">{formatMoney(purchase.totals.tax)}</td>
                     <td className="px-4 py-3 text-right font-mono text-xs text-white">{formatMoney(purchase.totals.netTotal)}</td>
                     <td className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(purchase)}
-                        className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-rose-400/50 hover:text-rose-300"
-                        aria-label={`Delete ${purchase.purchaseNo}`}
-                        title="Delete"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
+                      {!readOnly && (
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(purchase)}
+                          className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-rose-400/50 hover:text-rose-300"
+                          aria-label={`Delete ${purchase.purchaseNo}`}
+                          title="Delete"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      )}
                     </td>
                   </tr>
                 );
@@ -224,7 +233,7 @@ export default function Purchases({ db, actions, createSignal, onToast }: Purcha
         </div>
       )}
 
-      {formOpen && (
+      {formOpen && !readOnly && (
         <Modal
           title="Purchase Entry"
           subtitle="Supplier bill inward — stock and supplier ledger update on save."

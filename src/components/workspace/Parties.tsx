@@ -16,6 +16,7 @@ import type { ErpActions } from '../../hooks/useErp';
 import { INDIAN_STATES } from '../../data/site';
 import Modal from './Modal';
 import { EmptyState, PageHeader, StatusPill } from './shared';
+import { useReadOnly } from './readOnly';
 
 interface PartiesProps {
   db: import('../../lib/erp').ErpDb;
@@ -41,9 +42,10 @@ const blankParty = (): PartyInput => ({
 type PartyErrors = Partial<Record<keyof PartyInput | 'form', string>>;
 
 export default function Parties({ db, actions, createSignal, onToast }: PartiesProps) {
+  const readOnly = useReadOnly();
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'All' | PartyType>('All');
-  const [editorOpen, setEditorOpen] = useState(createSignal > 0);
+  const [editorOpen, setEditorOpen] = useState(createSignal > 0 && !readOnly);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<PartyInput>(blankParty);
   const [errors, setErrors] = useState<PartyErrors>({});
@@ -69,6 +71,7 @@ export default function Parties({ db, actions, createSignal, onToast }: PartiesP
   const ledgerRows = useMemo(() => (ledgerPartyId ? buildLedger(db, ledgerPartyId) : []), [db, ledgerPartyId]);
 
   const openCreate = () => {
+    if (readOnly) return;
     setEditingId(null);
     setDraft(blankParty());
     setErrors({});
@@ -76,6 +79,7 @@ export default function Parties({ db, actions, createSignal, onToast }: PartiesP
   };
 
   const openEdit = (party: Party) => {
+    if (readOnly) return;
     setEditingId(party.id);
     setDraft({
       name: party.name,
@@ -112,6 +116,7 @@ export default function Parties({ db, actions, createSignal, onToast }: PartiesP
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    if (readOnly) return;
     const cleaned: PartyInput = {
       ...draft,
       name: draft.name.trim(),
@@ -139,6 +144,7 @@ export default function Parties({ db, actions, createSignal, onToast }: PartiesP
   };
 
   const handleDelete = (party: Party) => {
+    if (readOnly) return;
     if (!window.confirm(`Delete ${party.name}? This cannot be undone.`)) return;
     const removed = actions.deleteParty(party.id);
     if (removed) onToast(`${party.name} removed`);
@@ -153,10 +159,12 @@ export default function Parties({ db, actions, createSignal, onToast }: PartiesP
   return (
     <div>
       <PageHeader title="Parties & Ledgers" subtitle="Legacy F4 · Ledger Create">
-        <button type="button" onClick={openCreate} className="btn-gold px-5 py-2.5 text-xs">
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          New party
-        </button>
+        {!readOnly && (
+          <button type="button" onClick={openCreate} className="btn-gold px-5 py-2.5 text-xs">
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            New party
+          </button>
+        )}
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -245,24 +253,28 @@ export default function Parties({ db, actions, createSignal, onToast }: PartiesP
                         >
                           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => openEdit(party)}
-                          className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-white/30 hover:text-white"
-                          aria-label={`Edit ${party.name}`}
-                          title="Edit"
-                        >
-                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(party)}
-                          className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-rose-400/50 hover:text-rose-300"
-                          aria-label={`Delete ${party.name}`}
-                          title="Delete"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
+                        {!readOnly && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => openEdit(party)}
+                              className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-white/30 hover:text-white"
+                              aria-label={`Edit ${party.name}`}
+                              title="Edit"
+                            >
+                              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(party)}
+                              className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-rose-400/50 hover:text-rose-300"
+                              aria-label={`Delete ${party.name}`}
+                              title="Delete"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -273,7 +285,7 @@ export default function Parties({ db, actions, createSignal, onToast }: PartiesP
         </div>
       )}
 
-      {editorOpen && (
+      {editorOpen && !readOnly && (
         <Modal
           title={editingId ? 'Edit party' : 'Ledger Create'}
           subtitle={editingId ? 'Update contact, GSTIN and opening balance.' : 'Create a customer or supplier ledger (legacy F4).'}

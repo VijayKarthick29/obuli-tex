@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Eye, EyeOff, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { markUnlocked, verifyPassword } from '../lib/auth';
+import { verifyCloudPassword } from '../lib/cloud';
 import { COMPANY } from '../data/site';
 
 interface WorkspaceGateProps {
@@ -57,9 +58,10 @@ export default function WorkspaceGate({ onUnlocked, onCancel }: WorkspaceGatePro
     }
     setBusy(true);
     try {
-      const ok = await verifyPassword(password);
+      const cloud = await verifyCloudPassword(password);
+      const ok = cloud.available ? cloud.ok : await verifyPassword(password);
       if (ok) {
-        markUnlocked();
+        markUnlocked(password);
         onUnlocked();
         return;
       }
@@ -100,7 +102,7 @@ export default function WorkspaceGate({ onUnlocked, onCancel }: WorkspaceGatePro
               <div>
                 <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#F0C75E]/80">Owner access</p>
                 <h2 id="gate-title" className="font-display text-xl text-white">
-                  Billing workspace
+                  Owner login
                 </h2>
               </div>
             </div>
@@ -110,9 +112,8 @@ export default function WorkspaceGate({ onUnlocked, onCancel }: WorkspaceGatePro
             </span>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-white/55">
-            The books for {COMPANY.name} hold ledgers, sales invoices, stock and reports. Visitors can browse the
-            storefront freely — enter the owner password to open the billing desk.
-          </p>
+            Everyone can view the {COMPANY.name} books read-only. Enter the owner password to add, edit or save
+            entries in the billing desk.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="px-5 py-5 sm:px-6">
@@ -166,12 +167,12 @@ export default function WorkspaceGate({ onUnlocked, onCancel }: WorkspaceGatePro
               className="btn-gold justify-center px-5 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-45"
             >
               <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
-              {busy ? 'Checking…' : lockedOut ? `Locked (${Math.ceil(remainingMs / 1000)}s)` : 'Unlock workspace'}
+              {busy ? 'Checking…' : lockedOut ? `Locked (${Math.ceil(remainingMs / 1000)}s)` : 'Login as owner'}
             </button>
           </div>
 
           <p className="mt-4 border-t border-white/5 pt-3.5 text-[11px] leading-relaxed text-white/35">
-            Access lasts for this browser tab and locks automatically after 30 minutes idle or when you press Lock.
+            Owner login lasts for this browser tab and expires after 30 minutes idle or when you press Lock.
           </p>
         </form>
       </div>

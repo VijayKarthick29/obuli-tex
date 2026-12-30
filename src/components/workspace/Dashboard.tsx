@@ -16,6 +16,7 @@ import type { ErpDb } from '../../lib/erp';
 import { buildBalanceMap, buildStockMap, formatMoney, isoToDisplay } from '../../lib/erp';
 import { COMPANY } from '../../data/site';
 import type { WorkspaceModule } from './nav';
+import { useReadOnly } from './readOnly';
 
 interface DashboardProps {
   db: ErpDb;
@@ -33,6 +34,7 @@ interface ActivityRow {
 }
 
 export default function Dashboard({ db, onNavigate }: DashboardProps) {
+  const readOnly = useReadOnly();
   const balances = buildBalanceMap(db);
   const stock = buildStockMap(db);
 
@@ -146,12 +148,14 @@ export default function Dashboard({ db, onNavigate }: DashboardProps) {
         <h2 className="font-display text-2xl text-white sm:text-3xl">Namaste. The books are open.</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/55">
           Billing, ledgers, stock and textile registers for {COMPANY.name}, Karungalpatty, Salem — carrying
-          the full Fin 2.7 workflow into one clean desk. Entries stay in this tab until you press Save — then they stay in this browser.
+          the full Fin 2.7 workflow into one clean desk. {readOnly
+            ? 'These are the shared books, visible read-only on every PC and mobile. Owner login is required to add, edit or save entries.'
+            : 'Entries stay in this tab until you press Save — then the saved books update for everyone.'}
         </p>
         <div className="mt-5 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
           <span className="rounded-full border border-white/10 px-3 py-1">GSTIN {COMPANY.gstin}</span>
           <span className="rounded-full border border-white/10 px-3 py-1">FY 2026–27</span>
-          <span className="rounded-full border border-white/10 px-3 py-1">Local books · offline-safe</span>
+          <span className="rounded-full border border-white/10 px-3 py-1">{readOnly ? 'Read-only view' : 'Shared books · cloud sync'}</span>
         </div>
       </div>
 

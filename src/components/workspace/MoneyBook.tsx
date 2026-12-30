@@ -11,6 +11,7 @@ import {
 import type { ErpActions } from '../../hooks/useErp';
 import Modal from './Modal';
 import { EmptyState, PageHeader, StatusPill } from './shared';
+import { useReadOnly } from './readOnly';
 
 interface MoneyBookProps {
   kind: MoneyEntry['kind'];
@@ -30,6 +31,7 @@ interface DraftEntry {
 }
 
 export default function MoneyBook({ kind, db, actions, createSignal, onToast }: MoneyBookProps) {
+  const readOnly = useReadOnly();
   const isReceipt = kind === 'Receipt';
   const relevantParties = useMemo(() => {
     const filtered = db.parties.filter(party =>
@@ -40,7 +42,7 @@ export default function MoneyBook({ kind, db, actions, createSignal, onToast }: 
 
   const balances = useMemo(() => buildBalanceMap(db), [db]);
 
-  const [formOpen, setFormOpen] = useState(createSignal > 0);
+  const [formOpen, setFormOpen] = useState(createSignal > 0 && !readOnly);
   const [draft, setDraft] = useState<DraftEntry>(() => ({
     date: todayISO(),
     partyId: relevantParties[0]?.id ?? '',
@@ -62,6 +64,7 @@ export default function MoneyBook({ kind, db, actions, createSignal, onToast }: 
   const total = rows.reduce((sum, row) => sum + row.amount, 0);
 
   const openForm = () => {
+    if (readOnly) return;
     setDraft({
       date: todayISO(),
       partyId: relevantParties[0]?.id ?? '',
@@ -76,6 +79,7 @@ export default function MoneyBook({ kind, db, actions, createSignal, onToast }: 
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    if (readOnly) return;
     const found: Record<string, string> = {};
     if (!draft.partyId) found.party = 'Choose a party ledger.';
     if (!draft.date) found.date = 'Choose a date.';
@@ -97,6 +101,7 @@ export default function MoneyBook({ kind, db, actions, createSignal, onToast }: 
   };
 
   const handleDelete = (entry: MoneyEntry) => {
+    if (readOnly) return;
     if (!window.confirm(`Delete ${entry.kind.toLowerCase()} ${entry.no}? The ledger will be adjusted.`)) return;
     actions.deleteEntry(entry.id);
     onToast(`${entry.kind} ${entry.no} deleted — press Save to keep books`);
@@ -114,10 +119,12 @@ export default function MoneyBook({ kind, db, actions, createSignal, onToast }: 
         <span className="hidden rounded-full border border-white/10 px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45 sm:inline-flex">
           {rows.length} entries · {formatMoney(total)}
         </span>
-        <button type="button" onClick={openForm} className="btn-gold px-5 py-2.5 text-xs">
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          New {kind.toLowerCase()}
-        </button>
+        {!readOnly && (
+          <button type="button" onClick={openForm} className="btn-gold px-5 py-2.5 text-xs">
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            New {kind.toLowerCase()}
+          </button>
+        )}
       </PageHeader>
 
       {rows.length === 0 ? (
@@ -162,15 +169,17 @@ export default function MoneyBook({ kind, db, actions, createSignal, onToast }: 
                       {formatMoney(entry.amount)}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(entry)}
-                        className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-rose-400/50 hover:text-rose-300"
-                        aria-label={`Delete ${entry.no}`}
-                        title="Delete"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
+                      {!readOnly && (
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(entry)}
+                          className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-rose-400/50 hover:text-rose-300"
+                          aria-label={`Delete ${entry.no}`}
+                          title="Delete"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      )}
                     </td>
                   </tr>
                 );
@@ -180,7 +189,7 @@ export default function MoneyBook({ kind, db, actions, createSignal, onToast }: 
         </div>
       )}
 
-      {formOpen && (
+      {formOpen && !readOnly && (
         <Modal
           title={isReceipt ? 'Receipt Entry' : 'Payment Entry'}
           subtitle={

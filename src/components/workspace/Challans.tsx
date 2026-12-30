@@ -6,6 +6,7 @@ import type { ErpActions } from '../../hooks/useErp';
 import Modal from './Modal';
 import ChallanPrint, { type ChallanPrintMode } from './ChallanPrint';
 import { EmptyState, PageHeader } from './shared';
+import { useReadOnly } from './readOnly';
 
 interface ChallansProps {
   db: ErpDb;
@@ -53,7 +54,8 @@ const blankChallan = (partyId: string): DraftChallan => ({
 });
 
 export default function Challans({ db, actions, createSignal, onToast }: ChallansProps) {
-  const [formOpen, setFormOpen] = useState(createSignal > 0);
+  const readOnly = useReadOnly();
+  const [formOpen, setFormOpen] = useState(createSignal > 0 && !readOnly);
   const [draft, setDraft] = useState<DraftChallan>(() => blankChallan(db.parties[0]?.id ?? ''));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [printing, setPrinting] = useState<{ challan: DeliveryChallan; mode: ChallanPrintMode } | null>(null);
@@ -67,6 +69,7 @@ export default function Challans({ db, actions, createSignal, onToast }: Challan
   );
 
   const openForm = () => {
+    if (readOnly) return;
     setDraft(blankChallan(db.parties[0]?.id ?? ''));
     setErrors({});
     setFormOpen(true);
@@ -90,6 +93,7 @@ export default function Challans({ db, actions, createSignal, onToast }: Challan
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    if (readOnly) return;
     const found: Record<string, string> = {};
     if (!draft.partyId) found.party = 'Choose the consignee ledger.';
     if (!draft.date) found.date = 'Choose the challan date.';
@@ -128,6 +132,7 @@ export default function Challans({ db, actions, createSignal, onToast }: Challan
   };
 
   const handleDelete = (challan: DeliveryChallan) => {
+    if (readOnly) return;
     if (!window.confirm(`Delete ${challan.dcNo}?`)) return;
     actions.deleteChallan(challan.id);
     onToast(`${challan.dcNo} deleted — press Save to keep books`);
@@ -138,10 +143,12 @@ export default function Challans({ db, actions, createSignal, onToast }: Challan
   return (
     <div>
       <PageHeader title="Delivery Challan & Packing Slip" subtitle="Legacy F12 · DC Entry / Shift+F1 Packing Slip">
-        <button type="button" onClick={openForm} className="btn-gold px-5 py-2.5 text-xs">
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          New challan
-        </button>
+        {!readOnly && (
+          <button type="button" onClick={openForm} className="btn-gold px-5 py-2.5 text-xs">
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            New challan
+          </button>
+        )}
       </PageHeader>
 
       {sortedChallans.length === 0 ? (
@@ -199,15 +206,17 @@ export default function Challans({ db, actions, createSignal, onToast }: Challan
                           <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                           Packing
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(challan)}
-                          className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-rose-400/50 hover:text-rose-300"
-                          aria-label={`Delete ${challan.dcNo}`}
-                          title="Delete"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
+                        {!readOnly && (
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(challan)}
+                            className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-rose-400/50 hover:text-rose-300"
+                            aria-label={`Delete ${challan.dcNo}`}
+                            title="Delete"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -218,7 +227,7 @@ export default function Challans({ db, actions, createSignal, onToast }: Challan
         </div>
       )}
 
-      {formOpen && (
+      {formOpen && !readOnly && (
         <Modal
           title="Delivery Challan Entry"
           subtitle="Goods outward — print as a Delivery Challan or a Packing Slip."

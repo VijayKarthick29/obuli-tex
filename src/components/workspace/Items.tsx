@@ -13,6 +13,7 @@ import type { ErpActions, ItemInput } from '../../hooks/useErp';
 import type { QuantityUnit } from '../../types';
 import Modal from './Modal';
 import { EmptyState, PageHeader, StatusPill } from './shared';
+import { useReadOnly } from './readOnly';
 
 interface ItemsProps {
   db: ErpDb;
@@ -35,9 +36,10 @@ const blankItem = (): ItemInput => ({
 type ItemErrors = Partial<Record<keyof ItemInput, string>>;
 
 export default function Items({ db, actions, createSignal, onToast }: ItemsProps) {
+  const readOnly = useReadOnly();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'All' | ItemCategory>('All');
-  const [editorOpen, setEditorOpen] = useState(createSignal > 0);
+  const [editorOpen, setEditorOpen] = useState(createSignal > 0 && !readOnly);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<ItemInput>(blankItem);
   const [errors, setErrors] = useState<ItemErrors>({});
@@ -56,6 +58,7 @@ export default function Items({ db, actions, createSignal, onToast }: ItemsProps
   }, [db.items, query, category]);
 
   const openCreate = () => {
+    if (readOnly) return;
     setEditingId(null);
     setDraft(blankItem());
     setErrors({});
@@ -63,6 +66,7 @@ export default function Items({ db, actions, createSignal, onToast }: ItemsProps
   };
 
   const openEdit = (item: Item) => {
+    if (readOnly) return;
     setEditingId(item.id);
     setDraft({
       name: item.name,
@@ -85,6 +89,7 @@ export default function Items({ db, actions, createSignal, onToast }: ItemsProps
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    if (readOnly) return;
     const cleaned: ItemInput = {
       ...draft,
       name: draft.name.trim(),
@@ -112,6 +117,7 @@ export default function Items({ db, actions, createSignal, onToast }: ItemsProps
   };
 
   const handleDelete = (item: Item) => {
+    if (readOnly) return;
     if (!window.confirm(`Delete ${item.name}? This cannot be undone.`)) return;
     const removed = actions.deleteItem(item.id);
     if (removed) onToast(`${item.name} removed`);
@@ -121,10 +127,12 @@ export default function Items({ db, actions, createSignal, onToast }: ItemsProps
   return (
     <div>
       <PageHeader title="Items & Stock" subtitle="Legacy F5 · Item Create">
-        <button type="button" onClick={openCreate} className="btn-gold px-5 py-2.5 text-xs">
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          New item
-        </button>
+        {!readOnly && (
+          <button type="button" onClick={openCreate} className="btn-gold px-5 py-2.5 text-xs">
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            New item
+          </button>
+        )}
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -210,26 +218,28 @@ export default function Items({ db, actions, createSignal, onToast }: ItemsProps
                       {formatMoney(onHand * item.rate)}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          type="button"
-                          onClick={() => openEdit(item)}
-                          className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-white/30 hover:text-white"
-                          aria-label={`Edit ${item.name}`}
-                          title="Edit"
-                        >
-                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(item)}
-                          className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-rose-400/50 hover:text-rose-300"
-                          aria-label={`Delete ${item.name}`}
-                          title="Delete"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
+                      {!readOnly && (
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openEdit(item)}
+                            className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-white/30 hover:text-white"
+                            aria-label={`Edit ${item.name}`}
+                            title="Edit"
+                          >
+                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(item)}
+                            className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-white/50 transition-colors hover:border-rose-400/50 hover:text-rose-300"
+                            aria-label={`Delete ${item.name}`}
+                            title="Delete"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );
@@ -239,7 +249,7 @@ export default function Items({ db, actions, createSignal, onToast }: ItemsProps
         </div>
       )}
 
-      {editorOpen && (
+      {editorOpen && !readOnly && (
         <Modal
           title={editingId ? 'Edit item' : 'Item Create'}
           subtitle={editingId ? 'Update description, HSN and pricing.' : 'Add a stock item with HSN, unit and rate (legacy F5).'}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Check, Command, LockKeyhole, Menu, Save, Search, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Check, Command, Eye, LockKeyhole, LogIn, Menu, Save, Search, Sparkles, X } from 'lucide-react';
 import { useErp } from '../../hooks/useErp';
 import { useModalBehavior } from '../../hooks/useModalBehavior';
 import { COMPANY } from '../../data/site';
@@ -14,10 +14,13 @@ import Challans from './Challans';
 import RateList from './RateList';
 import Reports from './Reports';
 import Utilities from './Utilities';
+import { ReadOnlyProvider } from './shared';
 
 interface WorkspaceProps {
   onExit: () => void;
   onLock: () => void;
+  onLogin: () => void;
+  locked: boolean;
   initialModule?: WorkspaceModule;
 }
 
@@ -46,8 +49,10 @@ const F_KEY_MODULES: Record<string, { module: WorkspaceModule; create?: boolean 
   F12: { module: 'challans', create: true },
 };
 
-export default function Workspace({ onExit, onLock, initialModule = 'dashboard' }: WorkspaceProps) {
-  const { db, dirty, lastSavedAt, actions } = useErp();
+export default function Workspace({ onExit, onLock, onLogin, locked, initialModule = 'dashboard' }: WorkspaceProps) {
+  // Everyone browses read-only; only the logged-in owner gets a writable workspace.
+  const readOnly = locked;
+  const { db, dirty, lastSavedAt, actions } = useErp(readOnly);
   const [view, setView] = useState<ViewState>({ module: initialModule, create: false, stamp: 0 });
   const [navOpen, setNavOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -72,20 +77,24 @@ export default function Workspace({ onExit, onLock, initialModule = 'dashboard' 
   }, []);
 
   const navigate = useCallback((module: WorkspaceModule, options?: { create?: boolean }) => {
-    setView(prev => ({ module, create: Boolean(options?.create), stamp: prev.stamp + 1 }));
+    setView(prev => ({ module, create: !readOnly && Boolean(options?.create), stamp: prev.stamp + 1 }));
     setNavOpen(false);
     setPaletteOpen(false);
     setPaletteQuery('');
-  }, []);
+  }, [readOnly]);
 
-  const handleSave = useCallback(() => {
+  const handleSave = useCallback(async () => {
+    if (readOnly) {
+      showToast('Owner login required to save');
+      return;
+    }
     if (!dirty) {
       showToast('No unsaved changes');
       return;
     }
-    const ok = actions.saveBooks();
-    showToast(ok ? 'Books saved to this browser' : 'Could not save — browser storage is blocked or full');
-  }, [actions, dirty, showToast]);
+    const result = await actions.saveBooks();
+    showToast(result.message);
+  }, [actions, dirty, readOnly, showToast]);
 
   const handleExit = useCallback(() => {
     if (dirty && !window.confirm('You have unsaved entries. Leave the workspace and discard them?')) return;
@@ -94,8 +103,9 @@ export default function Workspace({ onExit, onLock, initialModule = 'dashboard' 
 
   const handleLock = useCallback(() => {
     if (dirty && !window.confirm('You have unsaved entries. Lock the workspace and discard them?')) return;
+    actions.discardChanges();
     onLock();
-  }, [dirty, onLock]);
+  }, [actions, dirty, onLock]);
 
   useEffect(() => {
     if (!dirty) return undefined;
@@ -160,6 +170,7 @@ export default function Workspace({ onExit, onLock, initialModule = 'dashboard' 
         module: item.id,
       })),
     );
+    if (readOnly) return navCommands;
     const createCommands: PaletteCommand[] = [
       { id: 'new-sale', label: 'New sales bill', hint: 'Sales Entry · F7', module: 'sales', create: true },
       { id: 'new-purchase', label: 'New purchase', hint: 'Purchase Entry · F6', module: 'purchases', create: true },
@@ -170,7 +181,7 @@ export default function Workspace({ onExit, onLock, initialModule = 'dashboard' 
       { id: 'new-challan', label: 'New delivery challan', hint: 'Challan · F12', module: 'challans', create: true },
     ];
     return [...createCommands, ...navCommands];
-  }, []);
+  }, [readOnly]);
 
   useModalBehavior(paletteOpen, () => setPaletteOpen(false));
 
@@ -251,21 +262,36 @@ export default function Workspace({ onExit, onLock, initialModule = 'dashboard' 
           <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5">
             <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-white/35">Fin 2.7 · Web Edition</p>
             <p className="mt-1 text-xs leading-relaxed text-white/50">
-              Entries stay in this tab until you press <span className="text-white/80">Save</span> — then they stay in this browser.
+              {readOnly ? (
+                <>Read-only view. Everyone can browse the shared books — owner login is required to edit or save.</>
+              ) : (
+                <>Entries stay in this tab until you press <span className="text-white/80">Save</span> — saved books update for everyone.</>
+              )}
             </p>
           </div>
           <button type="button" onClick={handleExit} className="btn-ghost mt-3 w-full px-4 py-2.5 text-xs">
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to storefront
           </button>
-          <button
-            type="button"
-            onClick={handleLock}
-            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#D4AF37]/25 px-4 py-2.5 text-xs text-[#F0C75E] transition-colors hover:bg-[#D4AF37]/10"
-          >
-            <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
-            Lock workspace
-          </button>
+          {readOnly ? (
+            <button
+              type="button"
+              onClick={onLogin}
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-4 py-2.5 text-xs text-[#F0C75E] transition-colors hover:bg-[#D4AF37]/15"
+            >
+              <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+              Owner login
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleLock}
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#D4AF37]/25 px-4 py-2.5 text-xs text-[#F0C75E] transition-colors hover:bg-[#D4AF37]/10"
+            >
+              <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
+              Lock workspace
+            </button>
+          )}
         </div>
       </aside>
 
@@ -305,46 +331,67 @@ export default function Workspace({ onExit, onLock, initialModule = 'dashboard' 
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <span
-              aria-live="polite"
-              className={`hidden text-right font-mono text-[10px] uppercase tracking-[0.16em] lg:inline ${
-                dirty ? 'text-amber-300' : 'text-white/35'
-              }`}
-            >
-              {dirty
-                ? 'Unsaved changes'
-                : lastSavedAt
-                  ? `Saved ${new Date(lastSavedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`
-                  : 'Books saved'}
-            </span>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={!dirty}
-              aria-label={dirty ? 'Save books' : 'Books saved'}
-              title={dirty ? 'Save books (Ctrl+S)' : 'All changes saved'}
-              className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all sm:gap-2 sm:px-4 ${
-                dirty
-                  ? 'bg-gradient-to-r from-[#F0C75E] via-[#D4AF37] to-[#B8860B] text-[#141002] shadow-gold hover:brightness-110'
-                  : 'cursor-default border border-emerald-400/25 bg-emerald-400/5 text-emerald-300/85'
-              }`}
-            >
-              {dirty ? (
-                <Save className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              {dirty ? 'Save' : 'Saved'}
-            </button>
-            <button
-              type="button"
-              onClick={handleLock}
-              aria-label="Lock workspace"
-              title="Lock workspace"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 text-white/55 transition-colors hover:border-[#D4AF37]/50 hover:text-[#F0C75E]"
-            >
-              <LockKeyhole className="h-4 w-4" aria-hidden="true" />
-            </button>
+            {readOnly ? (
+              <>
+                <span className="hidden items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-sky-300/80 lg:inline-flex">
+                  <Eye className="h-3 w-3" aria-hidden="true" />
+                  Read-only view
+                </span>
+                <button
+                  type="button"
+                  onClick={onLogin}
+                  aria-label="Owner login"
+                  title="Owner login"
+                  className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-3.5 text-xs font-semibold text-[#F0C75E] transition-colors hover:bg-[#D4AF37]/20 sm:gap-2 sm:px-4"
+                >
+                  <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                  Login
+                </button>
+              </>
+            ) : (
+              <>
+                <span
+                  aria-live="polite"
+                  className={`hidden text-right font-mono text-[10px] uppercase tracking-[0.16em] lg:inline ${
+                    dirty ? 'text-amber-300' : 'text-white/35'
+                  }`}
+                >
+                  {dirty
+                    ? 'Unsaved changes'
+                    : lastSavedAt
+                      ? `Saved ${new Date(lastSavedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`
+                      : 'Books saved'}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={!dirty}
+                  aria-label={dirty ? 'Save books' : 'Books saved'}
+                  title={dirty ? 'Save books (Ctrl+S)' : 'All changes saved'}
+                  className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all sm:gap-2 sm:px-4 ${
+                    dirty
+                      ? 'bg-gradient-to-r from-[#F0C75E] via-[#D4AF37] to-[#B8860B] text-[#141002] shadow-gold hover:brightness-110'
+                      : 'cursor-default border border-emerald-400/25 bg-emerald-400/5 text-emerald-300/85'
+                  }`}
+                >
+                  {dirty ? (
+                    <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  {dirty ? 'Save' : 'Saved'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLock}
+                  aria-label="Lock workspace"
+                  title="Lock workspace"
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 text-white/55 transition-colors hover:border-[#D4AF37]/50 hover:text-[#F0C75E]"
+                >
+                  <LockKeyhole className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -369,6 +416,26 @@ export default function Workspace({ onExit, onLock, initialModule = 'dashboard' 
 
         <main id="workspace-main" className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
           <div className="mx-auto w-full max-w-7xl">
+            {readOnly && (
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-400/20 bg-sky-400/[0.04] px-4 py-3">
+                <p className="flex min-w-0 items-start gap-2.5 text-xs leading-relaxed text-white/60 sm:items-center">
+                  <Eye className="mt-0.5 h-4 w-4 shrink-0 text-sky-300/80 sm:mt-0" aria-hidden="true" />
+                  <span>
+                    <span className="text-white/85">Read-only view.</span> Everyone can browse the shared books on any
+                    device. Owner login is required to add, edit or save entries.
+                  </span>
+                </p>
+                <button
+                  type="button"
+                  onClick={onLogin}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-4 py-2 text-xs font-semibold text-[#F0C75E] transition-colors hover:bg-[#D4AF37]/20"
+                >
+                  <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                  Owner login
+                </button>
+              </div>
+            )}
+            <ReadOnlyProvider value={readOnly}>
             {view.module === 'dashboard' && <Dashboard key={view.stamp} db={db} onNavigate={navigate} />}
             {view.module === 'parties' && (
               <Parties key={view.stamp} db={db} actions={actions} createSignal={createSignal} onToast={showToast} />
@@ -396,6 +463,7 @@ export default function Workspace({ onExit, onLock, initialModule = 'dashboard' 
             {view.module === 'utilities' && (
               <Utilities key={view.stamp} db={db} dirty={dirty} actions={actions} onToast={showToast} />
             )}
+            </ReadOnlyProvider>
           </div>
         </main>
       </div>
