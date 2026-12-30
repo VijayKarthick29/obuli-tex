@@ -155,7 +155,7 @@ export default function InvoiceBuilder({
     : 'GST @ 5%';
 
   return (
-    <section id="invoice" className="relative scroll-mt-24 border-y border-white/5 bg-[#080a12] py-24 lg:py-32">
+    <section id="invoice" className="relative scroll-mt-24 overflow-hidden border-y border-white/5 bg-[#080a12] py-24 lg:py-32">
       <div
         className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-[#7B2CBF]/10 blur-[150px]"
         aria-hidden="true"
