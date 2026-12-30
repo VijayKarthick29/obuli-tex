@@ -1,13 +1,23 @@
 import { useEffect, useRef } from 'react';
-import { Printer, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Printer, X } from 'lucide-react';
 import type { InvoiceData } from '../types';
 import { COMPANY } from '../data/site';
 import { stateCodeFor } from '../lib/invoice';
 import { useModalBehavior } from '../hooks/useModalBehavior';
 
+export interface InvoiceRecordNav {
+  position: number;
+  total: number;
+  onFirst: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onLast: () => void;
+}
+
 interface InvoicePreviewProps {
   invoice: InvoiceData;
   onClose: () => void;
+  recordNav?: InvoiceRecordNav;
 }
 
 const MIN_LINE_ROWS = 6;
@@ -30,7 +40,7 @@ function TransportField({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
+export default function InvoicePreview({ invoice, onClose, recordNav }: InvoicePreviewProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const { customer, totals, lines, gstRate } = invoice;
   const taxPercent = Math.round(gstRate * 100);
@@ -40,6 +50,16 @@ export default function InvoicePreview({ invoice, onClose }: InvoicePreviewProps
   useEffect(() => {
     closeRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    if (!recordNav) return undefined;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') recordNav.onPrev();
+      if (event.key === 'ArrowRight') recordNav.onNext();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [recordNav]);
 
   const stateCode = stateCodeFor(customer.state, customer.gstin);
   const buyerTitle = customer.business.trim() ? `M/s. ${customer.business.trim()}` : `M/s. ${customer.name}`;
@@ -70,7 +90,54 @@ export default function InvoicePreview({ invoice, onClose }: InvoicePreviewProps
           <h2 id="invoice-preview-title" className="font-display text-xl text-white">
             Tax invoice preview
           </h2>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {recordNav && recordNav.total > 1 && (
+              <div className="flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.03] p-1">
+                <button
+                  type="button"
+                  onClick={recordNav.onFirst}
+                  disabled={recordNav.position <= 0}
+                  className="grid h-8 w-8 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-default disabled:opacity-30"
+                  aria-label="First bill"
+                  title="First bill"
+                >
+                  <ChevronsLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={recordNav.onPrev}
+                  disabled={recordNav.position <= 0}
+                  className="grid h-8 w-8 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-default disabled:opacity-30"
+                  aria-label="Previous bill"
+                  title="Previous bill (←)"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <span className="min-w-[54px] text-center font-mono text-[10px] uppercase tracking-[0.14em] text-white/50">
+                  {recordNav.position + 1} / {recordNav.total}
+                </span>
+                <button
+                  type="button"
+                  onClick={recordNav.onNext}
+                  disabled={recordNav.position >= recordNav.total - 1}
+                  className="grid h-8 w-8 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-default disabled:opacity-30"
+                  aria-label="Next bill"
+                  title="Next bill (→)"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={recordNav.onLast}
+                  disabled={recordNav.position >= recordNav.total - 1}
+                  className="grid h-8 w-8 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-default disabled:opacity-30"
+                  aria-label="Last bill"
+                  title="Last bill"
+                >
+                  <ChevronsRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            )}
             <button
               ref={closeRef}
               type="button"
@@ -155,7 +222,7 @@ export default function InvoicePreview({ invoice, onClose }: InvoicePreviewProps
                 <div className="flex gap-2">
                   <dt className="w-[92px] shrink-0">Order Date</dt>
                   <dd className="shrink-0">:</dd>
-                  <dd />
+                  <dd className="font-bold">{invoice.orderDate ?? ''}</dd>
                 </div>
               </dl>
             </section>

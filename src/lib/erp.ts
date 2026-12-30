@@ -20,6 +20,8 @@ export interface Party {
   city: string;
   state: string;
   pincode: string;
+  /** Ledger area / route shown in the party picker (falls back to city). */
+  ledgerArea?: string;
   /** Positive = customer owes the shop. Negative = the shop owes the party. */
   openingBalance: number;
   createdAt: string;
@@ -62,6 +64,25 @@ export interface SaleLine {
   amount: number;
 }
 
+export interface SalesInfo {
+  /** Sales / Sales Return / other account the bill is posted to. */
+  salesAccount: string;
+  /** Current or Credit posting for the sales account. */
+  accountMode: 'Current' | 'Credit';
+  payTerms: string;
+  orderDate: string;
+  distance: string;
+  godown: string;
+  rateGroup: string;
+  dispatch: string;
+  goodsThrough: string;
+  bankName: string;
+  goodsSentTo: string;
+  payType: string;
+  agentName: string;
+  commission: string;
+}
+
 export interface SaleInvoice {
   id: string;
   invoiceNo: string;
@@ -71,6 +92,8 @@ export interface SaleInvoice {
   transport: TransportDetails;
   notes: string;
   totals: InvoiceTotals;
+  /** Legacy biller sales-information fields; absent on older stored bills. */
+  salesInfo?: SalesInfo;
   createdAt: string;
 }
 
@@ -167,6 +190,17 @@ export interface LedgerRow {
   balance: number;
 }
 
+export interface MonthlyLedgerRow {
+  /** YYYY-MM bucket key. */
+  key: string;
+  /** Short month label, e.g. "Dec 2026". */
+  label: string;
+  opening: number;
+  debit: number;
+  credit: number;
+  closing: number;
+}
+
 /* ------------------------------------------------------------------ */
 /* Constants & formatting                                             */
 /* ------------------------------------------------------------------ */
@@ -177,6 +211,45 @@ export const PARTY_TYPES: PartyType[] = ['Customer', 'Supplier', 'Both'];
 export const ITEM_CATEGORIES: ItemCategory[] = ['Fabric', 'Yarn', 'Garment', 'Other'];
 export const ITEM_UNITS: QuantityUnit[] = ['Pes', 'Meters', 'Kg'];
 export const PAYMENT_MODES: PaymentMode[] = ['Cash', 'Bank', 'UPI', 'Cheque', 'NEFT'];
+
+export const SALES_ACCOUNTS: string[] = [
+  'Sales',
+  'Sales - Wholesale',
+  'Sales - Retail',
+  'Sales Return',
+  'Job Work Charges',
+  'Other Income',
+];
+
+export const PAY_TERMS_OPTIONS: string[] = [
+  'Cash',
+  'Credit 15 Days',
+  'Credit 30 Days',
+  'Credit 45 Days',
+  'Credit 60 Days',
+  'Advance',
+];
+
+export const RATE_GROUPS: string[] = ['Wholesale', 'Retail', 'Agent', 'Export', 'Special'];
+
+export const PAY_TYPE_OPTIONS: string[] = ['To Pay', 'Paid', 'Cash', 'Credit'];
+
+export const emptySalesInfo = (): SalesInfo => ({
+  salesAccount: 'Sales',
+  accountMode: 'Credit',
+  payTerms: 'Credit 30 Days',
+  orderDate: '',
+  distance: '',
+  godown: 'Main Godown',
+  rateGroup: 'Wholesale',
+  dispatch: '',
+  goodsThrough: '',
+  bankName: '',
+  goodsSentTo: '',
+  payType: 'To Pay',
+  agentName: '',
+  commission: '',
+});
 
 export const EMPTY_TRANSPORT: TransportDetails = {
   bales: '1',
@@ -372,6 +445,49 @@ export const buildLedger = (db: ErpDb, partyId: string): LedgerRow[] => {
   });
 };
 
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export const monthLabelFromKey = (key: string): string => {
+  const [year, month] = key.split('-');
+  const index = Number.parseInt(month ?? '', 10) - 1;
+  if (!year || index < 0 || index > 11) return key;
+  return `${MONTH_SHORT[index]} ${year}`;
+};
+
+/** One row per month with activity, carrying the opening and closing balance forward. */
+export const buildMonthlyLedger = (db: ErpDb, partyId: string): MonthlyLedgerRow[] => {
+  const party = db.parties.find(entry => entry.id === partyId);
+  if (!party) return [];
+  const rows = buildLedger(db, partyId);
+  const buckets = new Map<string, { debit: number; credit: number }>();
+  for (const row of rows) {
+    const key = row.date.slice(0, 7);
+    const bucket = buckets.get(key) ?? { debit: 0, credit: 0 };
+    bucket.debit = round2(bucket.debit + row.debit);
+    bucket.credit = round2(bucket.credit + row.credit);
+    buckets.set(key, bucket);
+  }
+  let running = party.openingBalance;
+  return [...buckets.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, bucket]) => {
+      const opening = running;
+      running = round2(running + bucket.debit - bucket.credit);
+      return {
+        key,
+        label: monthLabelFromKey(key),
+        opening,
+        debit: bucket.debit,
+        credit: bucket.credit,
+        closing: running,
+      };
+    });
+};
+
+/** Positive balances are receivable (DR); negative are payable / advance (CR). */
+export const ledgerBalanceLabel = (balance: number): string =>
+  `${formatMoney(Math.abs(balance))} ${balance >= 0 ? 'DR' : 'CR'}`;
+
 export const summariseQuantities = (lines: Array<{ unit: QuantityUnit; qty: number }>): string => {
   const totals: Record<QuantityUnit, number> = { Pes: 0, Meters: 0, Kg: 0 };
   for (const line of lines) totals[line.unit] = round2(totals[line.unit] + line.qty);
@@ -407,9 +523,12 @@ export const saleToInvoiceData = (sale: SaleInvoice, party: Party): InvoiceData 
     freight: sale.transport.freight,
     mode: sale.transport.mode,
   };
+  const rawOrderDate = sale.salesInfo?.orderDate?.trim() ?? '';
+  const orderDate = /^\d{4}-\d{2}-\d{2}$/.test(rawOrderDate) ? isoToDisplay(rawOrderDate) : rawOrderDate;
   return {
     invoiceNo: sale.invoiceNo,
     issuedAt: isoToDisplay(sale.date),
+    orderDate,
     customer,
     lines: sale.lines.map(line => ({
       fabricId: line.itemId,

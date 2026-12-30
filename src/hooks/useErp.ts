@@ -13,6 +13,7 @@ import type {
   PurchaseLine,
   SaleInvoice,
   SaleLine,
+  SalesInfo,
   TransportDetails,
 } from '../lib/erp';
 import {
@@ -40,6 +41,7 @@ export interface SaleInput {
   lines: SaleLine[];
   transport: TransportDetails;
   notes: string;
+  salesInfo?: SalesInfo;
 }
 
 export interface PurchaseInput {
@@ -229,6 +231,7 @@ export function useErp(readOnly = false): {
         lines: input.lines,
         transport: { ...EMPTY_TRANSPORT, ...input.transport },
         notes: input.notes,
+        ...(input.salesInfo ? { salesInfo: { ...input.salesInfo } } : {}),
         totals: computeTotals(gross, party?.state ?? 'Tamil Nadu'),
         createdAt: nowISO(),
       };

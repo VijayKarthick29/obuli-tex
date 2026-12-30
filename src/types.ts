@@ -85,6 +85,7 @@ export interface InvoiceTotals {
 export interface InvoiceData {
   invoiceNo: string;
   issuedAt: string;
+  orderDate?: string;
   customer: CustomerDetails;
   lines: InvoiceLine[];
   totals: InvoiceTotals;
