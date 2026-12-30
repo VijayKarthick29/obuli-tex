@@ -105,21 +105,6 @@
       "pincode": "812001",
       "openingBalance": 0,
       "createdAt": "2026-04-05T09:00:00.000Z"
-    },
-    {
-      "name": "Cloud Test Party",
-      "contact": "Shared sync check",
-      "type": "Customer",
-      "phone": "",
-      "email": "",
-      "gstin": "",
-      "address": "",
-      "city": "Salem",
-      "state": "Tamil Nadu",
-      "pincode": "",
-      "openingBalance": 0,
-      "id": "pty-mya0708l-1-1jt1",
-      "createdAt": "2026-12-30T10:39:58.197Z"
     }
   ],
   "items": [
