@@ -1,4 +1,5 @@
 import { FileText, Settings, type LucideIcon } from 'lucide-react';
+import LiquidEther from '../components/LiquidEther';
 import type { WorkspaceModule } from '../components/workspace/nav';
 
 interface SuiteProps {
@@ -31,6 +32,23 @@ const MODULES: Array<{
 export default function Suite({ onOpenWorkspace }: SuiteProps) {
   return (
     <section id="suite" className="relative overflow-hidden border-t border-white/5 py-24 sm:py-32">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-85">
+        <LiquidEther
+          colors={['#1D0B3F', '#4C1D95', '#7B2CBF', '#D4AF37']}
+          mouseForce={16}
+          cursorSize={110}
+          resolution={0.42}
+          BFECC
+          autoDemo
+          autoSpeed={0.35}
+          autoIntensity={1.4}
+          autoResumeDelay={1600}
+        />
+      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#070910] via-[#070910]/45 to-[#070910]"
+      />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#7B2CBF]/15 blur-[120px]"

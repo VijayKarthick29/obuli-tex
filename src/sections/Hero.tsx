@@ -13,23 +13,17 @@ export default function Hero() {
     <section id="top" className="relative min-h-[100svh] w-full overflow-hidden bg-[#05060c]">
       <div className="absolute inset-0" aria-hidden="true">
         <LiquidEther
-          colors={['#1D0B3F', '#4C1D95', '#7B2CBF', '#D4AF37']}
-          intensity={1.15}
-          mouseForce={18}
-          cursorSize={130}
-          persistence={0.7}
-          viscosity={0.08}
-          resolution={0.6}
-          bounceEdges={false}
-          clickBurst
+          colors={['#3B1670', '#7B2CBF', '#D4AF37', '#FFE9A8']}
+          mouseForce={22}
+          cursorSize={125}
+          resolution={0.55}
+          BFECC
           autoDemo
           autoSpeed={0.45}
-          autoIntensity={1.05}
+          autoIntensity={1.8}
           autoResumeDelay={1200}
-          intro
-          lightMode={false}
-          backgroundColor="#05060c"
-          maxDevicePixelRatio={1.75}
+          autoRampDuration={0.8}
+          takeoverDuration={0.25}
         />
       </div>
 
