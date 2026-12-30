@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Database, Download, KeyRound, RotateCcw, Save, ShieldCheck, Trash2, Undo2, Upload } from 'lucide-react';
+import { Database, Download, KeyRound, Save, ShieldCheck, Trash2, Undo2, Upload } from 'lucide-react';
 import type { ErpDb } from '../../lib/erp';
-import { downloadJson } from '../../lib/erp';
+import { downloadJson, formatMoney } from '../../lib/erp';
 import type { ErpActions } from '../../hooks/useErp';
 import {
   DEFAULT_PASSWORD,
@@ -18,14 +18,13 @@ import {
   resetCloudPassword,
 } from '../../lib/cloud';
 import { COMPANY } from '../../data/site';
-import { EXTRA_LEGACY_KEYS, LEGACY_SHORTCUTS } from './nav';
 import { PageHeader } from './shared';
 import { useReadOnly } from './readOnly';
 
 interface UtilitiesProps {
   db: ErpDb;
   dirty: boolean;
-  actions: Pick<ErpActions, 'importDb' | 'resetDemo' | 'clearAll' | 'saveBooks' | 'discardChanges'>;
+  actions: Pick<ErpActions, 'importDb' | 'clearAll' | 'saveBooks' | 'discardChanges'>;
   onToast: (message: string) => void;
 }
 
@@ -116,12 +115,8 @@ export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProp
   };
 
   const counts = [
-    { label: 'Parties', value: db.parties.length },
-    { label: 'Items', value: db.items.length },
-    { label: 'Sales invoices', value: db.sales.length },
-    { label: 'Purchases', value: db.purchases.length },
-    { label: 'Receipts & payments', value: db.entries.length },
-    { label: 'Challans', value: db.challans.length },
+    { label: 'Stored bills', value: String(db.sales.length) },
+    { label: 'Total billed', value: formatMoney(db.sales.reduce((sum, sale) => sum + sale.totals.netTotal, 0)) },
   ];
 
   const backup = () => {
@@ -149,18 +144,11 @@ export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProp
     reader.readAsText(file);
   };
 
-  const loadDemo = () => {
+  const clearBills = () => {
     if (readOnly) return;
-    if (!window.confirm('Replace the current working books with the demo ledger? Nothing is saved until you press Save.')) return;
-    actions.resetDemo();
-    onToast('Demo books loaded — press Save to keep them');
-  };
-
-  const clearBooks = () => {
-    if (readOnly) return;
-    if (!window.confirm('Clear all parties, items and transactions from the working books? Nothing is saved until you press Save.')) return;
+    if (!window.confirm('Clear all stored bills? Nothing is saved until you press Save.')) return;
     actions.clearAll();
-    onToast('Working books cleared — press Save to keep it');
+    onToast('Stored bills cleared — press Save to keep it');
   };
 
   const saveNow = async () => {
@@ -178,18 +166,18 @@ export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProp
 
   return (
     <div>
-      <PageHeader title="Utilities & Backup" subtitle="Legacy Utilities · Control Settings / Tally Export" />
+      <PageHeader title="Settings" subtitle="Owner password, backup & storage" />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <section className="panel min-w-0 p-5 sm:p-6">
           <div className="mb-4 flex items-center gap-2">
             <Database className="h-4 w-4 text-[#D4AF37]" aria-hidden="true" />
-            <h3 className="font-display text-lg text-white">Books &amp; storage</h3>
+            <h3 className="font-display text-lg text-white">Bills &amp; storage</h3>
           </div>
           <p className="mb-4 text-sm leading-relaxed text-white/50">
             Entries are held in this tab as unsaved work. Press <span className="text-white/80">Save</span> (top bar or{' '}
             <kbd className="rounded border border-white/15 bg-black/30 px-1.5 py-0.5 font-mono text-[10px] text-[#F0C75E]">Ctrl+S</kbd>)
-            to publish the books to the shared ledger — everyone, on any PC or mobile, then sees the saved books
+            to publish the bills to the shared billing — everyone, on any PC or mobile, then sees the saved bills
             read-only. Leaving without saving discards the unsaved entries.
           </p>
 
@@ -200,17 +188,17 @@ export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProp
             />
             <span className="text-white/65">
               {readOnly
-                ? 'Read-only view — owner login is required to add, edit or save books.'
+                ? 'Read-only view — owner login is required to create or save bills.'
                 : dirty
                   ? 'You have unsaved changes.'
-                  : 'All changes are saved and shared.'}
+                  : 'All bills are saved and shared.'}
             </span>
           </div>
 
-          <div className="mb-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div className="mb-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {counts.map(entry => (
               <div key={entry.label} className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
-                <p className="font-display text-xl text-white">{entry.value}</p>
+                <p className="truncate font-display text-xl text-white">{entry.value}</p>
                 <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">{entry.label}</p>
               </div>
             ))}
@@ -226,7 +214,7 @@ export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProp
                   className="btn-gold px-5 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Save className="h-3.5 w-3.5" aria-hidden="true" />
-                  {dirty ? 'Save books' : 'Books saved'}
+                  {dirty ? 'Save bills' : 'Bills saved'}
                 </button>
                 <button
                   type="button"
@@ -263,19 +251,11 @@ export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProp
                 />
                 <button
                   type="button"
-                  onClick={loadDemo}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-xs text-white/75 transition-colors hover:border-[#D4AF37]/50 hover:text-[#F7E7B4]"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Load demo books
-                </button>
-                <button
-                  type="button"
-                  onClick={clearBooks}
+                  onClick={clearBills}
                   className="inline-flex items-center gap-2 rounded-full border border-rose-400/30 px-5 py-2.5 text-xs text-rose-300 transition-colors hover:bg-rose-400/10"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Clear all books
+                  Clear all bills
                 </button>
               </>
             )}
@@ -335,10 +315,10 @@ export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProp
           </div>
           <p className="mb-4 max-w-2xl text-sm leading-relaxed text-white/50">
             {readOnly
-              ? 'The owner password protects adding, editing and saving the shared books. Sign in as the owner to change it.'
+              ? 'The owner password protects creating, editing and saving the shared bills. Sign in as the owner to change it.'
               : cloudPw
-                ? 'The password protects editing the shared books on every device. It is checked by the cloud API and stored there only as a hash; visitors can still view the books read-only.'
-                : 'The password protects editing the billing workspace on this browser. It is stored as a hash in local storage; the storefront and read-only books stay public. Connect the cloud API to share one owner password across devices.'}
+                ? 'The password protects editing the shared billing on every device. It is checked by the cloud API and stored there only as a hash; visitors can still view the stored bills read-only.'
+                : 'The password protects editing the billing workspace on this browser. It is stored as a hash in local storage; the storefront and read-only bills stay public. Connect the cloud API to share one owner password across devices.'}
           </p>
           {!readOnly && (
             <>
@@ -404,27 +384,6 @@ export default function Utilities({ db, dirty, actions, onToast }: UtilitiesProp
           )}
         </section>
 
-        <section className="panel min-w-0 p-5 sm:p-6 lg:col-span-2">
-          <h3 className="mb-1 font-display text-lg text-white">Legacy shortcut map</h3>
-          <p className="mb-4 text-xs text-white/45">
-            Fin 2.7 key habits still work inside the workspace. Ctrl+S saves the books, Ctrl+K opens the command palette.
-          </p>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {LEGACY_SHORTCUTS.map(entry => (
-              <div key={entry.keys} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-3.5 py-2.5">
-                <span className="text-xs text-white/70">{entry.label}</span>
-                <kbd className="shrink-0 rounded border border-white/10 bg-black/30 px-2 py-0.5 font-mono text-[10px] text-[#F0C75E]">
-                  {entry.keys}
-                </kbd>
-              </div>
-            ))}
-          </div>
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.12em] text-white/30">
-            {EXTRA_LEGACY_KEYS.map(key => (
-              <span key={key}>{key}</span>
-            ))}
-          </div>
-        </section>
       </div>
     </div>
   );

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Eye, EyeOff, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { markUnlocked, verifyPassword } from '../lib/auth';
 import { verifyCloudPassword } from '../lib/cloud';
-import { COMPANY } from '../data/site';
 
 interface WorkspaceGateProps {
   onUnlocked: () => void;
@@ -112,8 +111,8 @@ export default function WorkspaceGate({ onUnlocked, onCancel }: WorkspaceGatePro
             </span>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-white/55">
-            Everyone can view the {COMPANY.name} books read-only. Enter the owner password to add, edit or save
-            entries in the billing desk.</p>
+            Everyone can view the stored bills read-only. Enter the owner password to create, save or delete
+            bills in the billing desk.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="px-5 py-5 sm:px-6">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, LayoutDashboard, Menu, ShoppingBag, X } from 'lucide-react';
+import { ArrowUpRight, FileText, Menu, ShoppingBag, X } from 'lucide-react';
 import type { WorkspaceModule } from './workspace/nav';
 
 const LINKS = [
@@ -81,8 +81,8 @@ export default function Navbar({ metersInLedger, onOpenWorkspace }: NavbarProps)
             onClick={() => onOpenWorkspace()}
             className="hidden items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/[0.06] px-3.5 py-2 text-xs text-[#F0C75E] transition-colors hover:bg-[#D4AF37]/15 md:inline-flex"
           >
-            <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
-            Workspace
+            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+            Billing
           </button>
           <a href="#invoice" className="btn-gold hidden px-5 py-2.5 text-xs sm:inline-flex">
             Request a quote
@@ -124,8 +124,8 @@ export default function Navbar({ metersInLedger, onOpenWorkspace }: NavbarProps)
             }}
             className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/[0.06] px-5 py-3 text-sm text-[#F0C75E]"
           >
-            <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-            Open business workspace
+            <FileText className="h-4 w-4" aria-hidden="true" />
+            Open billing
           </button>
           <a href="#invoice" onClick={() => setOpen(false)} className="btn-gold mt-3 w-full">
             Request a quote

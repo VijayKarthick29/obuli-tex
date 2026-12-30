@@ -3,16 +3,8 @@ import { ArrowLeft, Check, Command, Eye, LockKeyhole, LogIn, Menu, Save, Search,
 import { useErp } from '../../hooks/useErp';
 import { useModalBehavior } from '../../hooks/useModalBehavior';
 import { COMPANY } from '../../data/site';
-import { NAV_GROUPS, LEGACY_SHORTCUTS, MODULE_META, type WorkspaceModule } from './nav';
-import Dashboard from './Dashboard';
-import Parties from './Parties';
-import Items from './Items';
-import Sales from './Sales';
-import Purchases from './Purchases';
-import MoneyBook from './MoneyBook';
-import Challans from './Challans';
-import RateList from './RateList';
-import Reports from './Reports';
+import { NAV_GROUPS, MODULE_META, type WorkspaceModule } from './nav';
+import Billing from './Billing';
 import Utilities from './Utilities';
 import { ReadOnlyProvider } from './shared';
 
@@ -38,19 +30,8 @@ interface PaletteCommand {
   create?: boolean;
 }
 
-const F_KEY_MODULES: Record<string, { module: WorkspaceModule; create?: boolean }> = {
-  F4: { module: 'parties', create: true },
-  F5: { module: 'items', create: true },
-  F6: { module: 'purchases', create: true },
-  F7: { module: 'sales', create: true },
-  F8: { module: 'payments', create: true },
-  F9: { module: 'receipts', create: true },
-  F11: { module: 'reports' },
-  F12: { module: 'challans', create: true },
-};
-
-export default function Workspace({ onExit, onLock, onLogin, locked, initialModule = 'dashboard' }: WorkspaceProps) {
-  // Everyone browses read-only; only the logged-in owner gets a writable workspace.
+export default function Workspace({ onExit, onLock, onLogin, locked, initialModule = 'billing' }: WorkspaceProps) {
+  // Everyone browses read-only; only the logged-in owner gets a writable billing desk.
   const readOnly = locked;
   const { db, dirty, lastSavedAt, actions } = useErp(readOnly);
   const [view, setView] = useState<ViewState>({ module: initialModule, create: false, stamp: 0 });
@@ -129,29 +110,11 @@ export default function Workspace({ onExit, onLock, onLogin, locked, initialModu
         event.preventDefault();
         setPaletteOpen(prev => !prev);
         setPaletteQuery('');
-        return;
-      }
-      if (mod && event.key.toLowerCase() === 'l') {
-        event.preventDefault();
-        navigate('rates');
-        return;
-      }
-      const target = event.target as HTMLElement | null;
-      const typing =
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        target instanceof HTMLSelectElement ||
-        target?.isContentEditable === true;
-      if (typing) return;
-      const mapping = F_KEY_MODULES[event.key];
-      if (mapping) {
-        event.preventDefault();
-        navigate(mapping.module, { create: mapping.create });
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleSave, navigate]);
+  }, [handleSave]);
 
   useEffect(() => {
     if (paletteOpen) {
@@ -166,21 +129,15 @@ export default function Workspace({ onExit, onLock, onLogin, locked, initialModu
       group.items.map(item => ({
         id: `go-${item.id}`,
         label: item.label,
-        hint: `${group.label} · ${item.shortcut ? `${item.shortcut} · ` : ''}${item.legacy}`,
+        hint: `${group.label} · ${item.subtitle}`,
         module: item.id,
       })),
     );
     if (readOnly) return navCommands;
-    const createCommands: PaletteCommand[] = [
-      { id: 'new-sale', label: 'New sales bill', hint: 'Sales Entry · F7', module: 'sales', create: true },
-      { id: 'new-purchase', label: 'New purchase', hint: 'Purchase Entry · F6', module: 'purchases', create: true },
-      { id: 'new-receipt', label: 'New receipt', hint: 'Receipt Entry · F9', module: 'receipts', create: true },
-      { id: 'new-payment', label: 'New payment', hint: 'Payment Entry · F8', module: 'payments', create: true },
-      { id: 'new-party', label: 'Create ledger', hint: 'Parties · F4', module: 'parties', create: true },
-      { id: 'new-item', label: 'Create item', hint: 'Items · F5', module: 'items', create: true },
-      { id: 'new-challan', label: 'New delivery challan', hint: 'Challan · F12', module: 'challans', create: true },
+    return [
+      { id: 'new-bill', label: 'New bill', hint: 'Billing · create & store', module: 'billing', create: true },
+      ...navCommands,
     ];
-    return [...createCommands, ...navCommands];
   }, [readOnly]);
 
   useModalBehavior(paletteOpen, () => setPaletteOpen(false));
@@ -211,7 +168,7 @@ export default function Workspace({ onExit, onLock, onLogin, locked, initialModu
             </span>
             <span className="flex flex-col leading-none">
               <span className="font-display text-xs font-semibold tracking-[0.22em] text-white">OBULI TEX</span>
-              <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.22em] text-white/40">Business Workspace</span>
+              <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.22em] text-white/40">Billing Workspace</span>
             </span>
           </div>
           <button
@@ -245,11 +202,6 @@ export default function Workspace({ onExit, onLock, onLogin, locked, initialModu
                     >
                       <item.icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#F0C75E]' : 'text-white/40'}`} aria-hidden="true" />
                       <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                      {item.shortcut && (
-                        <kbd className="shrink-0 rounded border border-white/10 bg-black/30 px-1.5 py-0.5 font-mono text-[9px] text-white/40">
-                          {item.shortcut}
-                        </kbd>
-                      )}
                     </button>
                   );
                 })}
@@ -260,12 +212,12 @@ export default function Workspace({ onExit, onLock, onLogin, locked, initialModu
 
         <div className="shrink-0 border-t border-white/10 p-4">
           <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5">
-            <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-white/35">Fin 2.7 · Web Edition</p>
+            <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-white/35">Billing · Web Edition</p>
             <p className="mt-1 text-xs leading-relaxed text-white/50">
               {readOnly ? (
-                <>Read-only view. Everyone can browse the shared books — owner login is required to edit or save.</>
+                <>Read-only view. Everyone can browse the stored bills — owner login is required to create or save.</>
               ) : (
-                <>Entries stay in this tab until you press <span className="text-white/80">Save</span> — saved books update for everyone.</>
+                <>Entries stay in this tab until you press <span className="text-white/80">Save</span> — saved bills update for everyone.</>
               )}
             </p>
           </div>
@@ -326,7 +278,7 @@ export default function Workspace({ onExit, onLock, onLogin, locked, initialModu
             </button>
             <div className="min-w-0">
               <p className="truncate font-display text-sm text-white sm:text-base">{activeMeta.title}</p>
-              <p className="truncate font-mono text-[9px] uppercase tracking-[0.2em] text-white/35 sm:text-[10px]">{activeMeta.legacy}</p>
+              <p className="truncate font-mono text-[9px] uppercase tracking-[0.2em] text-white/35 sm:text-[10px]">{activeMeta.subtitle}</p>
             </div>
           </div>
 
@@ -402,7 +354,7 @@ export default function Workspace({ onExit, onLock, onLogin, locked, initialModu
               aria-label="Open command palette"
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden md:inline">Jump to module or action…</span>
+              <span className="hidden md:inline">Search…</span>
               <kbd className="ml-1 hidden items-center gap-0.5 rounded border border-white/10 bg-black/30 px-1.5 py-0.5 font-mono text-[9px] text-white/45 md:inline-flex">
                 <Command className="h-2.5 w-2.5" aria-hidden="true" />K
               </kbd>
@@ -421,8 +373,8 @@ export default function Workspace({ onExit, onLock, onLogin, locked, initialModu
                 <p className="flex min-w-0 items-start gap-2.5 text-xs leading-relaxed text-white/60 sm:items-center">
                   <Eye className="mt-0.5 h-4 w-4 shrink-0 text-sky-300/80 sm:mt-0" aria-hidden="true" />
                   <span>
-                    <span className="text-white/85">Read-only view.</span> Everyone can browse the shared books on any
-                    device. Owner login is required to add, edit or save entries.
+                    <span className="text-white/85">Read-only view.</span> Everyone can browse the stored bills on any
+                    device. Owner login is required to create or save bills.
                   </span>
                 </p>
                 <button
@@ -436,33 +388,12 @@ export default function Workspace({ onExit, onLock, onLogin, locked, initialModu
               </div>
             )}
             <ReadOnlyProvider value={readOnly}>
-            {view.module === 'dashboard' && <Dashboard key={view.stamp} db={db} onNavigate={navigate} />}
-            {view.module === 'parties' && (
-              <Parties key={view.stamp} db={db} actions={actions} createSignal={createSignal} onToast={showToast} />
-            )}
-            {view.module === 'items' && (
-              <Items key={view.stamp} db={db} actions={actions} createSignal={createSignal} onToast={showToast} />
-            )}
-            {view.module === 'sales' && (
-              <Sales key={view.stamp} db={db} actions={actions} createSignal={createSignal} onToast={showToast} />
-            )}
-            {view.module === 'purchases' && (
-              <Purchases key={view.stamp} db={db} actions={actions} createSignal={createSignal} onToast={showToast} />
-            )}
-            {view.module === 'receipts' && (
-              <MoneyBook key={view.stamp} kind="Receipt" db={db} actions={actions} createSignal={createSignal} onToast={showToast} />
-            )}
-            {view.module === 'payments' && (
-              <MoneyBook key={view.stamp} kind="Payment" db={db} actions={actions} createSignal={createSignal} onToast={showToast} />
-            )}
-            {view.module === 'challans' && (
-              <Challans key={view.stamp} db={db} actions={actions} createSignal={createSignal} onToast={showToast} />
-            )}
-            {view.module === 'rates' && <RateList key={view.stamp} db={db} />}
-            {view.module === 'reports' && <Reports key={view.stamp} db={db} onToast={showToast} />}
-            {view.module === 'utilities' && (
-              <Utilities key={view.stamp} db={db} dirty={dirty} actions={actions} onToast={showToast} />
-            )}
+              {view.module === 'billing' && (
+                <Billing key={view.stamp} db={db} actions={actions} createSignal={createSignal} onToast={showToast} />
+              )}
+              {view.module === 'utilities' && (
+                <Utilities key={view.stamp} db={db} dirty={dirty} actions={actions} onToast={showToast} />
+              )}
             </ReadOnlyProvider>
           </div>
         </main>
@@ -492,7 +423,7 @@ export default function Workspace({ onExit, onLock, onLogin, locked, initialModu
                     navigate(cmd.module, { create: cmd.create });
                   }
                 }}
-                placeholder="Search modules and actions — F7, sales, receipt…"
+                placeholder="Search pages and actions…"
                 className="h-14 flex-1 bg-transparent text-sm text-white placeholder:text-white/30 focus:outline-none"
                 aria-label="Search commands"
               />
@@ -500,7 +431,7 @@ export default function Workspace({ onExit, onLock, onLogin, locked, initialModu
             </div>
             <ul className="max-h-80 overflow-y-auto p-2">
               {filteredCommands.length === 0 && (
-                <li className="px-3 py-6 text-center text-sm text-white/40">No matching module or action.</li>
+                <li className="px-3 py-6 text-center text-sm text-white/40">No matching page or action.</li>
               )}
               {filteredCommands.map((cmd, index) => (
                 <li key={cmd.id}>
@@ -518,7 +449,7 @@ export default function Workspace({ onExit, onLock, onLogin, locked, initialModu
               ))}
             </ul>
             <div className="flex items-center justify-between border-t border-white/10 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/30">
-              <span>{LEGACY_SHORTCUTS.length} legacy keys mapped</span>
+              <span>Ctrl+S save · Ctrl+K palette</span>
               <span>Enter to open</span>
             </div>
           </div>

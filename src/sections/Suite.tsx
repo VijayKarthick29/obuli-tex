@@ -1,16 +1,4 @@
-import {
-  BarChart3,
-  Boxes,
-  FileText,
-  LayoutDashboard,
-  Package,
-  Receipt,
-  ScrollText,
-  Settings,
-  Truck,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
+import { FileText, Settings, type LucideIcon } from 'lucide-react';
 import type { WorkspaceModule } from '../components/workspace/nav';
 
 interface SuiteProps {
@@ -21,82 +9,24 @@ const MODULES: Array<{
   module: WorkspaceModule;
   icon: LucideIcon;
   title: string;
-  legacy: string;
+  tag: string;
   copy: string;
 }> = [
   {
-    module: 'dashboard',
-    icon: LayoutDashboard,
-    title: 'Dashboard',
-    legacy: 'Home Menu',
-    copy: 'Sales, purchases, receivables, payables, stock value and reorder alerts at a glance.',
-  },
-  {
-    module: 'parties',
-    icon: Users,
-    title: 'Parties & Ledgers',
-    legacy: 'F4 · Ledger Create',
-    copy: 'Customers and suppliers with GSTIN, place of supply, opening balances and a running ledger.',
-  },
-  {
-    module: 'items',
-    icon: Boxes,
-    title: 'Items & Stock',
-    legacy: 'F5 · Item Create',
-    copy: 'Fabrics, yarn counts and garments with HSN, unit, rate and live stock after every entry.',
-  },
-  {
-    module: 'sales',
+    module: 'billing',
     icon: FileText,
-    title: 'Sales Entry',
-    legacy: 'F7 · Sales Entry',
-    copy: 'Bill-book tax invoice with 2% cash discount, GST split, transport details and print-ready preview.',
-  },
-  {
-    module: 'purchases',
-    icon: Package,
-    title: 'Purchase Entry',
-    legacy: 'F6 · Purchase Entry',
-    copy: 'Record supplier bills with their bill number, update stock inward and track payables.',
-  },
-  {
-    module: 'receipts',
-    icon: Receipt,
-    title: 'Receipt & Payment',
-    legacy: 'F9 / F8',
-    copy: 'Money in and money out across cash, bank, UPI, cheque and NEFT — ledger balances move instantly.',
-  },
-  {
-    module: 'challans',
-    icon: Truck,
-    title: 'Delivery Challan',
-    legacy: 'F12 · D.C. / Packing Slip',
-    copy: 'Goods outward with bales, LR and vehicle details — print as a Delivery Challan or Packing Slip.',
-  },
-  {
-    module: 'rates',
-    icon: ScrollText,
-    title: 'Sales Rate List',
-    legacy: 'Ctrl+L · Yarn & Fabric',
-    copy: 'Filterable price list by category with live stock, ready to print on the firm letterhead.',
-  },
-  {
-    module: 'reports',
-    icon: BarChart3,
-    title: 'Reports & M.I.S',
-    legacy: 'F11 · Accounts / M.I.S',
-    copy: 'Party balances, stock summary, sales and purchase registers, P&L snapshot — export any view to CSV.',
+    title: 'Billing',
+    tag: 'Create & store GST bills',
+    copy: 'Enter a customer and line items — 2% cash discount, 5% GST split, round-off and a print-ready tax invoice are calculated for you. Stored in the shared books on every device.',
   },
   {
     module: 'utilities',
     icon: Settings,
-    title: 'Utilities & Backup',
-    legacy: 'Control Settings',
-    copy: 'One-click JSON backup and restore, demo books, clean slate and the legacy shortcut map.',
+    title: 'Settings',
+    tag: 'Owner password & backup',
+    copy: 'Change the owner password, download a JSON backup or restore one. Only the logged-in owner can create, save or delete bills.',
   },
 ];
-
-const SHORTCUTS = ['F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F11', 'F12', 'Ctrl+L', 'Ctrl+K', 'Ctrl+S'];
 
 export default function Suite({ onOpenWorkspace }: SuiteProps) {
   return (
@@ -113,47 +43,33 @@ export default function Suite({ onOpenWorkspace }: SuiteProps) {
       <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
         <div className="mb-12 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-end">
           <div>
-            <p className="eyebrow mb-4">Obuli Tex Workspace · Fin 2.7, web edition</p>
+            <p className="eyebrow mb-4">Obuli Tex Billing · Web workspace</p>
             <h2 className="font-display text-3xl leading-tight text-white sm:text-4xl lg:text-5xl">
-              The old billing desk,
+              The billing desk,
               <span className="gold-text"> rebuilt for the browser.</span>
             </h2>
           </div>
           <div>
             <p className="text-base leading-relaxed text-white/60">
-              Every menu from the Obuli Tex accounting software — ledgers, items, sales, purchase, receipts,
-              payments, delivery challans, packing slips, rate lists and reports — now a clean workspace
-              built for phone and desktop. Everyone can view the shared books read-only on any device; the owner
-              logs in with the password to add, edit or save entries. Entries save only when you press Save, and the
-              Fin key habits still work.
+              A single clean desk for Obuli Tex tax bills — enter the customer and line items, store the bill and
+              print the bill-book invoice from phone or desktop. Everyone can view the shared bills read-only; the
+              owner logs in with the password to create, save or delete bills.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={() => onOpenWorkspace()} className="btn-gold px-6 py-3 text-sm">
-                Open workspace
+              <button type="button" onClick={() => onOpenWorkspace('billing')} className="btn-gold px-6 py-3 text-sm">
+                Open billing
               </button>
               <a href="#invoice" className="btn-ghost px-6 py-3 text-sm">
                 See the printed bill
               </a>
             </div>
             <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/35">
-              Everyone views read-only · Owner password required to edit
+              Everyone views read-only · Owner password required to bill
             </p>
           </div>
         </div>
 
-        <div className="mb-10 flex flex-wrap items-center gap-2">
-          <span className="mr-2 font-mono text-[10px] uppercase tracking-[0.24em] text-white/35">Legacy keys mapped</span>
-          {SHORTCUTS.map(key => (
-            <kbd
-              key={key}
-              className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-[#F0C75E]"
-            >
-              {key}
-            </kbd>
-          ))}
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:max-w-4xl">
           {MODULES.map(item => (
             <button
               key={item.module}
@@ -165,7 +81,7 @@ export default function Suite({ onOpenWorkspace }: SuiteProps) {
                 <item.icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="font-display text-base text-white">{item.title}</span>
-              <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.18em] text-[#D4AF37]/80">{item.legacy}</span>
+              <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.18em] text-[#D4AF37]/80">{item.tag}</span>
               <span className="mt-3 text-xs leading-relaxed text-white/50">{item.copy}</span>
             </button>
           ))}
@@ -173,14 +89,14 @@ export default function Suite({ onOpenWorkspace }: SuiteProps) {
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D4AF37]/20 bg-gradient-to-r from-[#141021] via-[#0b0e18] to-[#0b0e18] px-6 py-5">
           <div>
-            <p className="font-display text-lg text-white">Three firms, one desk</p>
+            <p className="font-display text-lg text-white">Stored once, visible everywhere</p>
             <p className="mt-1 text-sm text-white/50">
-              Built around Obuli Tex, with the group’s other concerns in mind — Obuli Chetty Silk and Obuli Ramana Silk.
+              The owner stores a bill and presses Save — everyone else sees it read-only on any phone or PC.
             </p>
           </div>
-          <button type="button" onClick={() => onOpenWorkspace('dashboard')} className="btn-gold px-5 py-2.5 text-xs">
+          <button type="button" onClick={() => onOpenWorkspace('billing')} className="btn-gold px-5 py-2.5 text-xs">
             <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            Enter the workspace
+            Enter billing
           </button>
         </div>
       </div>

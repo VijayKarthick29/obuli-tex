@@ -20,7 +20,7 @@ export default function App() {
   const [basket, setBasket] = useState<BasketItem[]>([]);
   const [workspace, setWorkspace] = useState<{ open: boolean; module: WorkspaceModule }>({
     open: false,
-    module: 'dashboard',
+    module: 'billing',
   });
   const [gateOpen, setGateOpen] = useState(false);
   const [ownerUnlocked, setOwnerUnlocked] = useState<boolean>(() => isUnlocked());
@@ -28,7 +28,7 @@ export default function App() {
   const toastTimer = useRef<number | null>(null);
 
   // Everyone can open the workspace read-only; editing needs the owner login.
-  const openWorkspace = useCallback((module: WorkspaceModule = 'dashboard') => {
+  const openWorkspace = useCallback((module: WorkspaceModule = 'billing') => {
     setWorkspace({ open: true, module });
   }, []);
 
