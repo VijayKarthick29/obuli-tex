@@ -7,6 +7,7 @@ import type {
   ErpDb,
   Item,
   MoneyEntry,
+  MonthPeriod,
   Party,
   PaymentMode,
   PurchaseEntry,
@@ -61,6 +62,14 @@ export interface EntryInput {
   notes: string;
 }
 
+export interface MonthInput {
+  month: number;
+  year: number;
+  fromDate: string;
+  toDate: string;
+  notes: string;
+}
+
 export interface ChallanInput {
   date: string;
   partyId: string;
@@ -89,6 +98,8 @@ export interface ErpActions {
   deleteEntry: (id: string) => void;
   addChallan: (input: ChallanInput) => DeliveryChallan;
   deleteChallan: (id: string) => void;
+  addMonth: (input: MonthInput) => MonthPeriod;
+  deleteMonth: (id: string) => void;
   resetDemo: () => void;
   clearAll: () => void;
   importDb: (text: string) => boolean;
@@ -340,6 +351,29 @@ export function useErp(readOnly = false): {
     [commit],
   );
 
+  const addMonth = useCallback(
+    (input: MonthInput): MonthPeriod => {
+      const prev = dbRef.current;
+      const created: MonthPeriod = { ...input, id: uid('period'), createdAt: nowISO() };
+      const existing = prev.months ?? [];
+      const duplicate = existing.find(period => period.year === input.year && period.month === input.month);
+      const nextMonths = duplicate
+        ? existing.map(period => (period.id === duplicate.id ? { ...period, ...input } : period))
+        : [...existing, created];
+      commit({ ...prev, months: nextMonths });
+      return created;
+    },
+    [commit],
+  );
+
+  const deleteMonth = useCallback(
+    (id: string) => {
+      const prev = dbRef.current;
+      commit({ ...prev, months: (prev.months ?? []).filter(period => period.id !== id) });
+    },
+    [commit],
+  );
+
   const resetDemo = useCallback(() => {
     commit(createSeedDb());
   }, [commit]);
@@ -415,6 +449,8 @@ export function useErp(readOnly = false): {
       deleteEntry,
       addChallan,
       deleteChallan,
+      addMonth,
+      deleteMonth,
       resetDemo,
       clearAll,
       importDb,

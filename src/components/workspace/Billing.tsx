@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { BookOpen, Eye, FileText, HandCoins, ListOrdered, Plus, Trash2, Wallet } from 'lucide-react';
+import { BookOpen, CalendarDays, Eye, FileText, HandCoins, ListOrdered, Plus, Trash2, Wallet } from 'lucide-react';
 import type { ErpDb, Party, SaleInvoice, SalesInfo, TransportDetails } from '../../lib/erp';
 import type { QuantityUnit } from '../../types';
 import {
@@ -22,23 +22,25 @@ import Modal from './Modal';
 import InvoicePreview from '../InvoicePreview';
 import PartyLedger from './PartyLedger';
 import MoneyEntries from './MoneyEntries';
+import MonthsCalendar from './MonthsCalendar';
 import { EmptyState, PageHeader, StatusPill } from './shared';
 import { useReadOnly } from './readOnly';
 
-type BillingTab = 'sales' | 'ledger' | 'payments' | 'receipts';
+type BillingTab = 'sales' | 'ledger' | 'payments' | 'receipts' | 'months';
 
 const BILLING_TABS: Array<{ id: BillingTab; label: string; icon: typeof ListOrdered }> = [
   { id: 'sales', label: 'Sales List', icon: ListOrdered },
   { id: 'ledger', label: 'Party Ledger', icon: BookOpen },
   { id: 'payments', label: 'Payments', icon: Wallet },
   { id: 'receipts', label: 'Receipts', icon: HandCoins },
+  { id: 'months', label: 'Months', icon: CalendarDays },
 ];
 
 interface BillingProps {
   db: ErpDb;
   actions: Pick<
     ErpActions,
-    'addParty' | 'updateParty' | 'addItem' | 'addSale' | 'deleteSale' | 'addEntry' | 'deleteEntry'
+    'addParty' | 'updateParty' | 'addItem' | 'addSale' | 'deleteSale' | 'addEntry' | 'deleteEntry' | 'addMonth' | 'deleteMonth'
   >;
   createSignal: number;
   onToast: (message: string) => void;
@@ -118,6 +120,8 @@ export default function Billing({ db, actions, createSignal, onToast }: BillingP
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [partySearch, setPartySearch] = useState('');
+  const [salesMonth, setSalesMonth] = useState('all');
+  const [salesYear, setSalesYear] = useState('all');
 
   const partyNameById = useMemo(() => {
     const map: Record<string, string> = {};
@@ -160,6 +164,14 @@ export default function Billing({ db, actions, createSignal, onToast }: BillingP
     () => db.entries.filter(entry => entry.kind === 'Receipt').length,
     [db.entries],
   );
+  const monthCount = useMemo(() => {
+    const keys = new Set<string>();
+    for (const sale of db.sales) keys.add(sale.date.slice(0, 7));
+    for (const purchase of db.purchases) keys.add(purchase.date.slice(0, 7));
+    for (const entry of db.entries) keys.add(entry.date.slice(0, 7));
+    for (const period of db.months ?? []) keys.add(`${period.year}-${String(period.month).padStart(2, '0')}`);
+    return keys.size;
+  }, [db.sales, db.purchases, db.entries, db.months]);
 
   const activeLines = draft.lines.filter(line => line.name.trim().length > 0);
   const gross = round2(
@@ -355,9 +367,30 @@ export default function Billing({ db, actions, createSignal, onToast }: BillingP
     [db.sales],
   );
 
+  const salesYears = useMemo(
+    () => [...new Set(db.sales.map(sale => sale.date.slice(0, 4)))].filter(Boolean).sort((a, b) => b.localeCompare(a)),
+    [db.sales],
+  );
+  const salesMonths = useMemo(() => {
+    const keys = new Set<string>();
+    for (const sale of db.sales) {
+      if (salesYear !== 'all' && sale.date.slice(0, 4) !== salesYear) continue;
+      keys.add(sale.date.slice(0, 7));
+    }
+    return [...keys]
+      .sort((a, b) => b.localeCompare(a))
+      .map(key => {
+        const [year, month] = key.split('-');
+        const name = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(month) - 1] ?? month;
+        return { key, label: `${name} ${year}` };
+      });
+  }, [db.sales, salesYear]);
+
   const sortedBills = useMemo(() => {
     const needle = search.trim().toLowerCase();
     return orderedBills.filter(sale => {
+      if (salesYear !== 'all' && sale.date.slice(0, 4) !== salesYear) return false;
+      if (salesMonth !== 'all' && sale.date.slice(0, 7) !== salesMonth) return false;
       if (!needle) return true;
       const customer = partyNameById[sale.partyId] ?? '';
       const info = sale.salesInfo;
@@ -366,7 +399,7 @@ export default function Billing({ db, actions, createSignal, onToast }: BillingP
       } ${info?.agentName ?? ''} ${info?.payTerms ?? ''} ${info?.payType ?? ''}`;
       return haystack.toLowerCase().includes(needle);
     });
-  }, [orderedBills, partyNameById, search]);
+  }, [orderedBills, partyNameById, search, salesYear, salesMonth]);
 
   const previewIndex = previewId ? orderedBills.findIndex(sale => sale.id === previewId) : -1;
   const previewSale = previewIndex >= 0 ? orderedBills[previewIndex] : null;
@@ -380,6 +413,7 @@ export default function Billing({ db, actions, createSignal, onToast }: BillingP
   const tabCount = (id: BillingTab): number => {
     if (id === 'sales') return db.sales.length;
     if (id === 'ledger') return db.parties.length;
+    if (id === 'months') return monthCount;
     return id === 'payments' ? paymentCount : receiptCount;
   };
 
@@ -389,16 +423,41 @@ export default function Billing({ db, actions, createSignal, onToast }: BillingP
     <div>
       <PageHeader
         title="Billing"
-        subtitle="Sales list, party ledger, payments & receipts — GST tax bills for OBULI TEX"
+        subtitle="Sales list, party ledger, payments, receipts & saved months — GST tax bills for OBULI TEX"
       >
         {tab === 'sales' ? (
           <>
+            <select
+              value={salesYear}
+              onChange={event => {
+                setSalesYear(event.target.value);
+                setSalesMonth('all');
+              }}
+              className="field-input w-28 py-2.5 text-xs"
+              aria-label="Filter bills by year"
+            >
+              <option value="all">All years</option>
+              {salesYears.map(year => (
+                <option key={year} value={year}>{year}</option>
+              ))}
+            </select>
+            <select
+              value={salesMonth}
+              onChange={event => setSalesMonth(event.target.value)}
+              className="field-input w-32 py-2.5 text-xs"
+              aria-label="Filter bills by month"
+            >
+              <option value="all">All months</option>
+              {salesMonths.map(month => (
+                <option key={month.key} value={month.key}>{month.label}</option>
+              ))}
+            </select>
             <input
               type="search"
               value={search}
               onChange={event => setSearch(event.target.value)}
               placeholder="Search bills, party, agent…"
-              className="field-input w-48 py-2.5 text-xs"
+              className="field-input w-44 py-2.5 text-xs"
               aria-label="Search stored bills"
             />
             {!readOnly && (
@@ -533,6 +592,10 @@ export default function Billing({ db, actions, createSignal, onToast }: BillingP
 
       {tab === 'receipts' && (
         <MoneyEntries db={db} kind="Receipt" actions={actions} onToast={onToast} />
+      )}
+
+      {tab === 'months' && (
+        <MonthsCalendar db={db} actions={actions} onToast={onToast} />
       )}
 
       {formOpen && !readOnly && (

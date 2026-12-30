@@ -217,6 +217,7 @@ export default function PartyLedger({ db }: PartyLedgerProps) {
   const [partyId, setPartyId] = useState(() => defaultParty?.id ?? '');
   const [printOpen, setPrintOpen] = useState(false);
   const [filterMonth, setFilterMonth] = useState('all');
+  const [filterYear, setFilterYear] = useState('all');
 
   const activeId = sortedParties.some(party => party.id === partyId) ? partyId : (defaultParty?.id ?? '');
   const party = sortedParties.find(entry => entry.id === activeId);
@@ -224,7 +225,10 @@ export default function PartyLedger({ db }: PartyLedgerProps) {
   const allRows = useMemo(() => (party ? buildLedger(db, party.id) : []), [db, party]);
   const monthlyAll = useMemo(() => (party ? buildMonthlyLedger(db, party.id) : []), [db, party]);
 
-  const monthOptions = monthlyAll.map(row => ({ key: row.key, label: row.label }));
+  const years = [...new Set(monthlyAll.map(row => row.key.slice(0, 4)))].sort((a, b) => b.localeCompare(a));
+  const monthOptions = monthlyAll
+    .filter(row => filterYear === 'all' || row.key.startsWith(`${filterYear}-`))
+    .map(row => ({ key: row.key, label: row.label }));
   const activeMonth = filterMonth === 'all' || monthOptions.some(option => option.key === filterMonth) ? filterMonth : 'all';
 
   const monthly = activeMonth === 'all' ? monthlyAll : monthlyAll.filter(row => row.key === activeMonth);
@@ -266,6 +270,20 @@ export default function PartyLedger({ db }: PartyLedgerProps) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={filterYear}
+            onChange={event => {
+              setFilterYear(event.target.value);
+              setFilterMonth('all');
+            }}
+            className="field-input w-28 py-2.5 text-xs"
+            aria-label="Filter ledger by year"
+          >
+            <option value="all">All years</option>
+            {years.map(year => (
+              <option key={year} value={year}>{year}</option>
+            ))}
+          </select>
           <select
             value={activeMonth}
             onChange={event => setFilterMonth(event.target.value)}

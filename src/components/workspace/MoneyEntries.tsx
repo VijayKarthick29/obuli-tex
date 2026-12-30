@@ -39,6 +39,8 @@ export default function MoneyEntries({ db, kind, actions, onToast }: MoneyEntrie
   const readOnly = useReadOnly();
   const isPayment = kind === 'Payment';
   const [search, setSearch] = useState('');
+  const [monthFilter, setMonthFilter] = useState('all');
+  const [yearFilter, setYearFilter] = useState('all');
   const [formOpen, setFormOpen] = useState(false);
   const [draft, setDraft] = useState<EntryDraft>(blankEntry);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -54,10 +56,32 @@ export default function MoneyEntries({ db, kind, actions, onToast }: MoneyEntrie
     [db.parties],
   );
 
+  const kindEntries = useMemo(
+    () => db.entries.filter(entry => entry.kind === kind),
+    [db.entries, kind],
+  );
+  const years = useMemo(
+    () => [...new Set(kindEntries.map(entry => entry.date.slice(0, 4)))].filter(Boolean).sort((a, b) => b.localeCompare(a)),
+    [kindEntries],
+  );
+  const months = useMemo(() => {
+    const keys = new Set<string>();
+    for (const entry of kindEntries) {
+      if (yearFilter !== 'all' && entry.date.slice(0, 4) !== yearFilter) continue;
+      keys.add(entry.date.slice(0, 7));
+    }
+    return [...keys].sort((a, b) => b.localeCompare(a)).map(key => {
+      const [year, month] = key.split('-');
+      const name = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(month) - 1] ?? month;
+      return { key, label: `${name} ${year}` };
+    });
+  }, [kindEntries, yearFilter]);
+
   const entries = useMemo(() => {
     const needle = search.trim().toLowerCase();
-    return db.entries
-      .filter(entry => entry.kind === kind)
+    return kindEntries
+      .filter(entry => yearFilter === 'all' || entry.date.slice(0, 4) === yearFilter)
+      .filter(entry => monthFilter === 'all' || entry.date.slice(0, 7) === monthFilter)
       .sort((a, b) =>
         a.date === b.date ? b.no.localeCompare(a.no, undefined, { numeric: true }) : b.date.localeCompare(a.date),
       )
@@ -68,7 +92,7 @@ export default function MoneyEntries({ db, kind, actions, onToast }: MoneyEntrie
           .toLowerCase()
           .includes(needle);
       });
-  }, [db.entries, kind, search, partyNameById]);
+  }, [kindEntries, search, partyNameById, yearFilter, monthFilter]);
 
   const total = useMemo(
     () =>
@@ -144,12 +168,37 @@ export default function MoneyEntries({ db, kind, actions, onToast }: MoneyEntrie
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={yearFilter}
+            onChange={event => {
+              setYearFilter(event.target.value);
+              setMonthFilter('all');
+            }}
+            className="field-input w-28 py-2.5 text-xs"
+            aria-label={`Filter ${kind.toLowerCase()}s by year`}
+          >
+            <option value="all">All years</option>
+            {years.map(year => (
+              <option key={year} value={year}>{year}</option>
+            ))}
+          </select>
+          <select
+            value={monthFilter}
+            onChange={event => setMonthFilter(event.target.value)}
+            className="field-input w-32 py-2.5 text-xs"
+            aria-label={`Filter ${kind.toLowerCase()}s by month`}
+          >
+            <option value="all">All months</option>
+            {months.map(month => (
+              <option key={month.key} value={month.key}>{month.label}</option>
+            ))}
+          </select>
           <input
             type="search"
             value={search}
             onChange={event => setSearch(event.target.value)}
             placeholder={`Search ${kind.toLowerCase()}s…`}
-            className="field-input w-44 py-2.5 text-xs"
+            className="field-input w-40 py-2.5 text-xs"
             aria-label={`Search ${kind.toLowerCase()} entries`}
           />
           {!readOnly && (

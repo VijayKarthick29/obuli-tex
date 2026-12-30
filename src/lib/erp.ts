@@ -169,6 +169,17 @@ export interface DeliveryChallan {
   createdAt: string;
 }
 
+export interface MonthPeriod {
+  id: string;
+  /** 1–12 */
+  month: number;
+  year: number;
+  fromDate: string;
+  toDate: string;
+  notes: string;
+  createdAt: string;
+}
+
 export interface ErpDb {
   version: 1;
   parties: Party[];
@@ -177,6 +188,8 @@ export interface ErpDb {
   purchases: PurchaseEntry[];
   entries: MoneyEntry[];
   challans: DeliveryChallan[];
+  /** Saved month/year periods entered by the owner; optional on older books. */
+  months?: MonthPeriod[];
 }
 
 export interface LedgerRow {
@@ -445,7 +458,124 @@ export const buildLedger = (db: ErpDb, partyId: string): LedgerRow[] => {
   });
 };
 
+export const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export const monthKey = (year: number, month: number): string =>
+  `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}`;
+
+export const monthLabel = (year: number, month: number): string => {
+  const name = MONTH_NAMES[month - 1];
+  return name ? `${name} ${year}` : `${month}/${year}`;
+};
+
+export const monthBounds = (year: number, month: number): { fromDate: string; toDate: string } => {
+  const lastDay = new Date(year, month, 0).getDate();
+  return {
+    fromDate: `${monthKey(year, month)}-01`,
+    toDate: `${monthKey(year, month)}-${String(lastDay).padStart(2, '0')}`,
+  };
+};
+
+export interface MonthSummary {
+  key: string;
+  month: number;
+  year: number;
+  label: string;
+  fromDate: string;
+  toDate: string;
+  notes: string;
+  saved: boolean;
+  bills: number;
+  salesTotal: number;
+  purchases: number;
+  purchasesTotal: number;
+  payments: number;
+  paymentsTotal: number;
+  receipts: number;
+  receiptsTotal: number;
+}
+
+/** Saved month periods merged with every month that has transactions in the books. */
+export const buildMonthSummaries = (db: ErpDb): MonthSummary[] => {
+  const map = new Map<string, MonthSummary>();
+
+  const ensure = (key: string, seed?: Partial<MonthSummary>): MonthSummary => {
+    let entry = map.get(key);
+    if (!entry) {
+      const [yearText, monthText] = key.split('-');
+      const year = Number.parseInt(yearText ?? '', 10);
+      const month = Number.parseInt(monthText ?? '', 10);
+      const bounds = Number.isFinite(year) && Number.isFinite(month)
+        ? monthBounds(year, month)
+        : { fromDate: '', toDate: '' };
+      entry = {
+        key,
+        month,
+        year,
+        label: monthLabel(year, month),
+        fromDate: bounds.fromDate,
+        toDate: bounds.toDate,
+        notes: '',
+        saved: false,
+        bills: 0,
+        salesTotal: 0,
+        purchases: 0,
+        purchasesTotal: 0,
+        payments: 0,
+        paymentsTotal: 0,
+        receipts: 0,
+        receiptsTotal: 0,
+      };
+      map.set(key, entry);
+    }
+    if (seed) Object.assign(entry, seed);
+    return entry;
+  };
+
+  for (const period of db.months ?? []) {
+    if (!Number.isFinite(period.year) || !Number.isFinite(period.month)) continue;
+    ensure(monthKey(period.year, period.month), {
+      saved: true,
+      fromDate: period.fromDate || monthBounds(period.year, period.month).fromDate,
+      toDate: period.toDate || monthBounds(period.year, period.month).toDate,
+      notes: period.notes,
+    });
+  }
+
+  for (const sale of db.sales) {
+    const bucket = ensure(sale.date.slice(0, 7));
+    bucket.bills += 1;
+    bucket.salesTotal = round2(bucket.salesTotal + sale.totals.netTotal);
+  }
+  for (const purchase of db.purchases) {
+    const bucket = ensure(purchase.date.slice(0, 7));
+    bucket.purchases += 1;
+    bucket.purchasesTotal = round2(bucket.purchasesTotal + purchase.totals.netTotal);
+  }
+  for (const entry of db.entries) {
+    const bucket = ensure(entry.date.slice(0, 7));
+    if (entry.kind === 'Payment') {
+      bucket.payments += 1;
+      bucket.paymentsTotal = round2(bucket.paymentsTotal + entry.amount);
+    } else {
+      bucket.receipts += 1;
+      bucket.receiptsTotal = round2(bucket.receiptsTotal + entry.amount);
+    }
+  }
+
+  return [...map.values()].sort((a, b) => b.key.localeCompare(a.key));
+};
+
+/** Distinct years that have saved periods or transactions, newest first. */
+export const buildYearOptions = (db: ErpDb): number[] => {
+  const years = new Set<number>();
+  for (const row of buildMonthSummaries(db)) if (Number.isFinite(row.year)) years.add(row.year);
+  return [...years].sort((a, b) => b - a);
+};
 
 export const monthLabelFromKey = (key: string): string => {
   const [year, month] = key.split('-');
@@ -603,6 +733,7 @@ export const emptyDb = (): ErpDb => ({
   purchases: [],
   entries: [],
   challans: [],
+  months: [],
 });
 
 export const downloadJson = (filename: string, data: unknown): void => {
